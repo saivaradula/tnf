@@ -1,0 +1,51 @@
+@import "variables";
+.mat-table {
+  table-layout: inherit;
+  .mat-row {
+    .mat-cell {
+      background-color: $white;
+    }
+  }
+}
+.mat-table-wrapper {
+  max-height: calc(100vh - 274px);
+  height: auto;
+  overflow-x: scroll !important;
+  max-width: 100px;
+  min-width: 100%;
+}
+.onelineclamp {
+  // max-width: 100px;
+  // min-width: 100%;
+  width: 120px;
+  .mat-row {
+    .mat-cell {
+      padding: 0 6px;
+    }
+  }
+  .mat-header-row {
+    .mat-header-cell {
+      padding: 0 6px;
+    }
+  }
+}
+
+tr.example-detail-row {
+  height: 0;
+}
+
+.example-element-detail {
+  overflow: hidden;
+  display: flex;
+  .mat-table {
+    tr {
+      th:first-child,
+      td:first-child {
+        padding-left: 78px !important;
+      }
+    }
+  }
+}
+.inner-table {
+  width: 100%;
+}

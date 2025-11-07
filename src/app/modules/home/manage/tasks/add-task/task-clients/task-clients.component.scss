@@ -1,0 +1,23 @@
+@import "variables";
+
+.mat-table-wrapper {
+  max-height: calc(100vh - 192px);
+  padding-bottom: 0;
+  height: auto;
+  overflow: auto;
+  overflow-x: hidden;
+  &.mat-table-wrapper-pagination {
+    padding-bottom: 62px;
+  }
+  .mat-table {
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 85%;
+    }
+    .mat-row {
+      &:hover {
+        box-shadow: none;
+      }
+    }
+  }
+}

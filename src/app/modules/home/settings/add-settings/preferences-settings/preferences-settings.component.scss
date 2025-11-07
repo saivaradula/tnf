@@ -1,0 +1,27 @@
+.form-field {
+  justify-content: flex-start !important;
+  &.horizontal-radio-button {
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    mat-radio-button {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 5px;
+    }
+  }
+  &.web-adress {
+    .d-flex {
+      align-items: center;
+      width: 100%;
+    }
+    span {
+      white-space: nowrap;
+      margin-left: 7px;
+      font-size: 14px;
+    }
+  }
+}
+
+.action-wrapper {
+  width: calc(100% - 100px);
+}

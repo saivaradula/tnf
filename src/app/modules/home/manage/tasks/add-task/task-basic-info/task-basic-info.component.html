@@ -1,0 +1,156 @@
+<form [formGroup]="taskForm">
+  <div class="sidenav-body">
+    <div class="sidenav-body-content">
+      <div class="d-flex justify-space-between w-636">
+        <div>
+          <div class="form-field">
+            <p>Task Name <span class="text-red">*</span></p>
+            <mat-form-field appearance="fill">
+              <input
+                matInput
+                cdkFocusInitial
+                formControlName="name"
+                autocomplete="off"
+                required
+                minLength="1"
+                maxLength="255"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field">
+            <p>Estimated Time</p>
+            <mat-form-field appearance="fill">
+              <input
+                matInput
+                appDurationMask
+                class="text-lightgray"
+                formControlName="estimatedTime"
+                autocomplete="off"
+                type="text"
+                placeholder="00:00"
+              />
+            </mat-form-field>
+          </div>
+        </div>
+        <div>
+          <div class="form-field time-fees-input">
+            <p>Fees</p>
+            <mat-radio-group
+              aria-label="Select an option"
+              formControlName="feesType"
+            >
+              <div class="d-flex align-items-center gap-10 mb-1">
+                <mat-radio-button
+                  disableRipple
+                  class="mb-1"
+                  [value]="feeTypeEnum.TimeAndFee"
+                >
+                  <p class="w-140 m-0">Time and Fees (GBP)</p>
+                </mat-radio-button>
+                <mat-form-field appearance="fill" class="w-120">
+                  <mat-icon
+                    matPrefix
+                    class="pl-10 font-size-14"
+                    style="line-height: 23px"
+                    >currency_pound</mat-icon
+                  >
+                  <input
+                    matInput
+                    currencyMask
+                    type="text"
+                    cdkFocusInitial
+                    formControlName="timeAndFeesPrice"
+                    [maxDigits]="8"
+                    appTwoDigitDecimalNumber
+                    value="£ 10 / Hour"
+                    autocomplete="off"
+                    oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                  />
+                  <span matSuffix class="pr-10">/ Hour</span>
+                </mat-form-field>
+              </div>
+              <div class="d-flex align-items-center gap-10 mb-1">
+                <mat-radio-button
+                  disableRipple
+                  class="mb-1"
+                  [value]="feeTypeEnum.FixedPrice"
+                >
+                  <p class="w-140 m-0">Fixed Price (GBP)</p>
+                </mat-radio-button>
+                <mat-form-field appearance="fill" class="w-120">
+                  <mat-icon
+                    matPrefix
+                    class="pl-10 font-size-14"
+                    style="line-height: 23px"
+                    >currency_pound</mat-icon
+                  >
+
+                  <input
+                    matInput
+                    currencyMask
+                    type="text"
+                    cdkFocusInitial
+                    formControlName="fixedPrice"
+                    [maxDigits]="8"
+                    appTwoDigitDecimalNumber
+                    value="£ 1000"
+                    autocomplete="off"
+                    oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="d-flex align-items-center gap-10 mb-1">
+                <mat-radio-button
+                  disableRipple
+                  class="mb-1"
+                  [value]="feeTypeEnum.NonBillable"
+                >
+                  <p class="w-140 m-0">Non Billable</p>
+                </mat-radio-button>
+                <div class="d-flex align-items-center">
+                  <mat-icon
+                    matPrefix
+                    class="pl-10 font-size-14"
+                    style="line-height: 23px"
+                    >currency_pound
+                  </mat-icon>
+                  0
+                </div>
+              </div>
+            </mat-radio-group>
+          </div>
+        </div>
+      </div>
+      <div class="hr-top pt-1">
+        <div class="form-field">
+          <p>Assign to Clients</p>
+          <mat-checkbox
+            class="example-margin"
+            formControlName="addToAllFutureClients"
+            >Add to all future clients
+          </mat-checkbox>
+          <br />
+          <mat-checkbox
+            class="example-margin"
+            formControlName="addToAllExistingClients"
+            >Add to all existing clients
+          </mat-checkbox>
+        </div>
+        <div class="form-field">
+          <p>Assign to Users</p>
+          <mat-checkbox
+            class="example-margin"
+            formControlName="addToAllFutureUsers"
+            >Add to all future users
+          </mat-checkbox>
+          <br />
+          <mat-checkbox
+            class="example-margin"
+            formControlName="addToAllExistingUsers"
+            >Add to all existing users
+          </mat-checkbox>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

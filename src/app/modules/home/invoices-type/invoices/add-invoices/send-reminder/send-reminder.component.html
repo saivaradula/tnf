@@ -1,0 +1,99 @@
+<div
+  class="mat-dialog-wrapper form-list-content"
+  [ngClass]="isDirty ? 'mb-4' : ''"
+>
+  <div class="main-contain">
+    <div class="sidenav-header">
+      <div class="d-flex align-items-center justify-space-between">
+        <h2>
+          <span>Send Reminder</span>
+        </h2>
+        <div (click)="onBackClick()">
+          <mat-icon class="close">close</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="sendReminderForm" class="mt-1">
+    <div class="form-field">
+      <p class="fw-bold">
+        <strong>To &nbsp;<span class="text-red">*</span></strong>
+      </p>
+      <mat-form-field appearance="fill">
+        <input
+          matInput
+          cdkFocusInitial
+          autocomplete="off"
+          formControlName="to"
+          required
+          maxlength="500"
+        />
+      </mat-form-field>
+      <h5 class="notes-message">
+        Separate multiple email addresses using the comma character
+      </h5>
+    </div>
+
+    <div class="form-field">
+      <p class="fw-bold">
+        <strong>Subject &nbsp;<span class="text-red">*</span></strong>
+      </p>
+      <mat-form-field appearance="fill">
+        <input
+          matInput
+          cdkFocusInitial
+          autocomplete="off"
+          required
+          maxlength="500"
+          formControlName="subject"
+        />
+      </mat-form-field>
+    </div>
+  </form>
+  <div class="form-field textarea">
+    <p class="fw-bold">Message</p>
+    <div
+      class="custom-textarea"
+      contenteditable
+      [innerHTML]="this.message"
+      (input)="onMessageChange($event.target)"
+    ></div>
+  </div>
+  <div class="form-field checkbox mb-0">
+    <ul>
+      <li>
+        <mat-checkbox
+          class="example-margin"
+          [(ngModel)]="sendACopy"
+          (change)="onCheckboxChange($event)"
+          >Send a copy to myself
+        </mat-checkbox>
+      </li>
+    </ul>
+  </div>
+</div>
+<div class="action-wrapper" *ngIf="isDirty">
+  <div class="sidenav-body-content">
+    <div class="d-flex">
+      <button
+        class="action-button primary-button mr-1"
+        type="button"
+        mat-button
+        disableRipple
+        (click)="onSend()"
+      >
+        Send
+      </button>
+      <button
+        class="action-button secondary-button"
+        type="button"
+        (click)="onCancel()"
+        mat-button
+        disableRipple
+      >
+        Cancel Changes
+      </button>
+    </div>
+  </div>
+</div>
+<app-custom-notifications></app-custom-notifications>

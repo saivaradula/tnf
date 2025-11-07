@@ -1,0 +1,122 @@
+<div
+  class="mat-dialog-wrapper form-list-content"
+  [ngClass]="isDirty ? 'mb-4' : ''"
+>
+  <div class="main-contain">
+    <div class="sidenav-header">
+      <div class="d-flex align-items-center justify-space-between">
+        <h2>
+          <span>Record Payment</span>
+        </h2>
+        <div (click)="onBackClick()">
+          <mat-icon class="close">close</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+  <form [formGroup]="paymentForm" class="mt-1">
+    <div>
+      <div class="form-field datepicker">
+        <p>Payment Date &nbsp;<span class="text-red">*</span></p>
+        <mat-form-field appearance="fill" (click)="picker.open()">
+          <input
+            matInput
+            readonly
+            [matDatepicker]="picker"
+            formControlName="paymentDate"
+            autocomplete="off "
+            required
+          />
+          <mat-datepicker-toggle
+            matSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="form-field">
+        <p>Amount (GBP) &nbsp;<span class="text-red">*</span></p>
+        <mat-form-field>
+          <input
+            matInput
+            currencyMask
+            appTwoDigitDecimalNumber
+            formControlName="amount"
+            autocomplete="off"
+            required
+            [maxDigits]="8"
+            (keyup)="onAmountChange($event)"
+            oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+            [options]="{ allowNegative: false }"
+          />
+        </mat-form-field>
+        <h5
+          class="notes-message text-red"
+          *ngIf="paymentForm.controls.amount.value > amountDue"
+        >
+          Amount cannot be greater than Amount Due
+        </h5>
+      </div>
+      <div class="form-field">
+        <p>Payment Method</p>
+        <ng-select
+          #paymentMethod
+          (focus)="paymentMethod.open()"
+          (valueChange)="paymentMethod.close()"
+          formControlName="paymentMethod"
+          [disableOptionCentering]="true"
+        >
+          <ng-option *ngFor="let pm of paymentMethodList" [value]="pm.id">{{
+            pm.name
+          }}</ng-option>
+        </ng-select>
+      </div>
+      <div class="form-field">
+        <p>Amount Due (GBP) &nbsp;<span class="text-red">*</span></p>
+        <mat-form-field class="light-bg">
+          <input
+            matInput
+            currencyMask
+            formControlName="amountDue"
+            autocomplete="off"
+            required
+            maxlength="500"
+            readonly
+            [options]="{ allowNegative: false }"
+          />
+        </mat-form-field>
+      </div>
+      <div class="form-field checkbox">
+        <mat-checkbox class="example-margin" formControlName="sendReceipt"
+          >Send receipt for this payment to client
+        </mat-checkbox>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="action-wrapper" *ngIf="isDirty">
+  <div class="sidenav-body-content">
+    <div class="d-flex">
+      <button
+        class="action-button primary-button mr-1"
+        type="button"
+        mat-button
+        disableRipple
+        (click)="onSubmitPayment()"
+      >
+        Save
+      </button>
+      <button
+        class="action-button secondary-button"
+        type="button"
+        (click)="onCancel()"
+        mat-button
+        disableRipple
+      >
+        Cancel Changes
+      </button>
+    </div>
+  </div>
+</div>
+<app-custom-notifications></app-custom-notifications>

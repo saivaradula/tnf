@@ -1,0 +1,31 @@
+@import "variables";
+
+.toggle-option,
+.roles-list {
+  button {
+    border-radius: $border-radius;
+    line-height: 34px;
+    box-shadow: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+}
+
+.roles-list {
+  button {
+    &.secondary-button {
+      &:hover {
+        background-color: $primary;
+        color: $white;
+      }
+    }
+  }
+}
+
+.is-readonly {
+  div {
+    pointer-events: none;
+  }
+}

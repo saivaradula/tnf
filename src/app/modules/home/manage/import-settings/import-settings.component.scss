@@ -1,0 +1,59 @@
+@import "variables";
+.import-section {
+  overflow: auto;
+  height: calc(100vh - 155px);
+}
+
+.sidenav-table {
+  width: 100%;
+  .mat-table-wrapper {
+    max-height: calc(100vh - 404px);
+    width: 705px;
+    overflow: auto;
+    .mat-table {
+      .mat-header-cell {
+        &:last-child {
+          border-radius: 0 8px 0 0;
+        }
+      }
+    }
+  }
+  .onelineclamp {
+    max-width: 130px;
+    min-width: 100%;
+  }
+}
+
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: $white;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 13px;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-container {
+  display: inline-block;
+  position: relative;
+}
+
+.mat-button.mat-button-disabled.mat-button-disabled {
+  color: rgb(0 0 0 / 0%);
+}
+
+.import-wrapper {
+  width: 910px;
+}
+
+.action-wrapper {
+  width: calc(100% - 100px);
+}

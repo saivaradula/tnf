@@ -1,0 +1,69 @@
+@import "variables";
+.mat-table-wrapper {
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+  overflow-x: hidden;
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+  }
+}
+.progress-bar {
+  height: 40px;
+  width: 40px;
+  line-height: 40px;
+  border: 5px solid $gray-800;
+  border-radius: 100px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: $primary;
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: 0;
+    bottom: 0;
+    height: 40px;
+    width: 40px;
+    line-height: 40px;
+    border-radius: 100px;
+    border: 5px solid $primary;
+    border-top-color: $gray-800;
+    border-right-color: $gray-800;
+  }
+}
+
+.example-tab-icon {
+  &.mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+    padding-right: 5px;
+  }
+}
+
+.content-main-box .dot {
+  height: 8px;
+  width: 8px;
+  background-color: $success-100;
+  border-radius: 100%;
+  display: inline-block;
+  right: -5px;
+  top: 10px;
+}
+
+#chart {
+  position: relative;
+  left: 11px;
+}
+
+.is-readonly {
+  pointer-events: none;
+}

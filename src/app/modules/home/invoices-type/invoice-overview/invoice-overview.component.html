@@ -1,0 +1,398 @@
+<div class="invoice-overview">
+  <div class="sidenav-body-content">
+    <div class="content-header justify-content-end mb-0">
+      <div class="content-right-button">
+        <div class="sidenav-content d-flex gap-15">
+          <ng-select
+            class="w-120 month-filter mb-1"
+            [disableOptionCentering]="true"
+            #month
+            [(ngModel)]="filterSelectionId"
+            (focus)="month.open()"
+            (valueChange)="month.close()"
+            (change)="onSelectionChange($event)"
+          >
+            <ng-option *ngFor="let filter of filterTypes" [value]="filter.id">
+              {{ filter.name }}</ng-option
+            >
+          </ng-select>
+          <form [formGroup]="calendarForm" *ngIf="showCalendar">
+            <div class="pb-1 text-align-right">
+              <mat-form-field class="w-270">
+                <mat-date-range-input [rangePicker]="picker">
+                  <input
+                    matStartDate
+                    matInput
+                    [value]="startDate.value"
+                    formControlName="start"
+                    #start
+                    readonly
+                  />
+                  <input
+                    matEndDate
+                    matInput
+                    [value]="endDate.value"
+                    formControlName="end"
+                    #end
+                    readonly
+                    (dateChange)="dateRangeChange(start.value, end.value)"
+                  />
+                </mat-date-range-input>
+                <mat-datepicker-toggle
+                  matPrefix
+                  [for]="picker"
+                ></mat-datepicker-toggle>
+                <mat-date-range-picker #picker></mat-date-range-picker>
+                <div class="mar-daterange-arrow">
+                  <button (click)="lessWeek()" type="button" disableRipple>
+                    <mat-icon>keyboard_arrow_left</mat-icon>
+                  </button>
+                  <button (click)="addWeek()" type="button" disableRipple>
+                    <mat-icon>keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+              </mat-form-field>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="card-wrapper pt-10 pb-1">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-img">
+            <mat-icon fontSet="material-icons-outlined">update</mat-icon>
+          </div>
+          <div class="card-text">
+            <h2 class="font-size-16 fw-normal text-gray pb-5">
+              Total Invoiced (GBP)
+            </h2>
+            <span>£ {{ overview?.totalInvoiceAmount | number : "1.2-2" }}</span>
+          </div>
+        </div>
+        <div class="card-footer pt-10 hr mt-10">
+          <div class="d-flex align-items-center gap-5">
+            <div
+              *ngIf="filter !== 9"
+              [ngClass]="
+                overview?.totalInvoiceScore === 0 ? 'danger' : 'success'
+              "
+              class="view-list d-flex align-items-center gap-5"
+            >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalInvoiceScore === 0"
+                >south_east</mat-icon
+              >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalInvoiceScore === 1"
+                >north_east</mat-icon
+              >
+              <span class="font-size-14"
+                >£
+                {{
+                  overview?.totalInvoiceAmountDifference | number : "1.2-2"
+                }}</span
+              >
+            </div>
+            <div>{{ totalInvoiceSummaryMessage }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="card-img">
+            <mat-icon>currency_pound</mat-icon>
+          </div>
+          <div class="card-text">
+            <h2 class="font-size-16 fw-normal text-gray pb-5">
+              Paid Amount (GBP)
+            </h2>
+            <span>
+              £ {{ overview?.totalPaidInvoiceAmount | number : "1.2-2" }}</span
+            >
+          </div>
+        </div>
+        <div class="card-footer pt-10 hr mt-10">
+          <div class="d-flex align-items-center gap-5">
+            <div
+              *ngIf="filter !== 9"
+              [ngClass]="
+                overview?.totalPaidInvoiceScore === 0 ? 'danger' : 'success'
+              "
+              class="view-list d-flex align-items-center gap-5"
+            >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalPaidInvoiceScore === 0"
+                >south_east</mat-icon
+              >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalPaidInvoiceScore === 1"
+                >north_east</mat-icon
+              >
+              <span class="font-size-14">
+                £
+                {{
+                  overview?.totalPaidInvoiceAmountDifference | number : "1.2-2"
+                }}</span
+              >
+            </div>
+            <div>{{ paidAmountSummaryMessage }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="card-img">
+            <mat-icon>people_outline</mat-icon>
+          </div>
+          <div class="card-text">
+            <h2 class="font-size-16 fw-normal text-gray pb-5">
+              Unpaid Amount (GBP)
+            </h2>
+            <span
+              >£
+              {{ overview?.totalUnPaidInvoiceAmount | number : "1.2-2" }}</span
+            >
+          </div>
+        </div>
+        <div class="card-footer pt-10 hr mt-10">
+          <div class="d-flex align-items-center gap-5">
+            <div
+              *ngIf="filter !== 9"
+              [ngClass]="
+                overview?.totalUnPaidInvoiceScore === 0 ? 'danger' : 'success'
+              "
+              class="view-list d-flex align-items-center gap-5"
+            >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalUnPaidInvoiceScore === 0"
+                >south_east</mat-icon
+              >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalUnPaidInvoiceScore === 1"
+                >north_east</mat-icon
+              >
+              <span class="font-size-14">
+                £
+                {{
+                  overview?.totalUnPaidInvoiceAmountDifference
+                    | number : "1.2-2"
+                }}</span
+              >
+            </div>
+            <div>{{ unpaidAmountsummaryMessage }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="card-img">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="card-text">
+            <h2 class="font-size-16 fw-normal text-gray pb-5">
+              Overdue Amount (GBP)
+            </h2>
+            <span>£ {{ overview?.totalOverdueAmount | number : "1.2-2" }}</span>
+          </div>
+        </div>
+        <div class="card-footer pt-10 hr mt-10">
+          <div class="d-flex align-items-center gap-5">
+            <div
+              *ngIf="filter !== 9"
+              [ngClass]="
+                overview?.totalOverdueScore === 0 ? 'danger' : 'success'
+              "
+              class="view-list d-flex align-items-center gap-5"
+            >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalOverdueScore === 0"
+                >south_east</mat-icon
+              >
+              <mat-icon
+                class="font-size-16"
+                *ngIf="overview?.totalOverdueScore === 1"
+                >north_east</mat-icon
+              >
+              <span class="font-size-14">
+                £
+                {{
+                  overview?.totalOverdueAmountDifference | number : "1.2-2"
+                }}</span
+              >
+            </div>
+            <div>{{ overdueAmountSummaryMessage }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-row">
+      <div class="dash-col">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">By Invoiced Amount</p>
+            </div>
+          </div>
+          <app-fees-invoice-month
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-invoice-month>
+        </div>
+      </div>
+      <div class="dash-col">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">By Due Amount</p>
+            </div>
+          </div>
+          <app-fees-due-month
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-due-month>
+        </div>
+      </div>
+
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">
+                By Invoiced Category Amount
+              </p>
+            </div>
+          </div>
+          <app-fees-invoice-category
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-invoice-category>
+        </div>
+      </div>
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">
+                Top 5 Clients by Invoiced Amount
+              </p>
+            </div>
+          </div>
+          <app-fees-invoice-amount
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-invoice-amount>
+        </div>
+      </div>
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">
+                Top 5 Clients by the Amount Due
+              </p>
+            </div>
+          </div>
+          <app-fees-client-balance
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-client-balance>
+        </div>
+      </div>
+
+      <div class="dash-col-6">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">Income Trend</p>
+            </div>
+          </div>
+          <app-fees-income-trend
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-income-trend>
+        </div>
+      </div>
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">Revenue Flow</p>
+            </div>
+          </div>
+          <app-fees-revenue-flow
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-revenue-flow>
+        </div>
+      </div>
+
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">
+                Amount Received by Payment Methods
+              </p>
+            </div>
+          </div>
+          <app-fees-payment-methods
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-payment-methods>
+        </div>
+      </div>
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">
+                Estimates by Status and Amount
+              </p>
+            </div>
+          </div>
+          <app-fees-estimate-status
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-estimate-status>
+        </div>
+      </div>
+      <div class="dash-col-3">
+        <div class="card mb-1">
+          <div class="hr-bottom">
+            <div
+              class="d-flex align-items-center justify-space-between gap-15 pb-1"
+            >
+              <p class="font-size-16 text-gray mb-0">
+                Invoiced Amount by Status
+              </p>
+            </div>
+          </div>
+          <app-fees-invoice-status
+            [triggerFilterData]="triggerFilterData"
+          ></app-fees-invoice-status>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

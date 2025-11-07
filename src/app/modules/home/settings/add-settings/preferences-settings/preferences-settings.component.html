@@ -1,0 +1,223 @@
+<div
+  class="sidenav-body form wp-100"
+  [ngClass]="preferenceForm.dirty ? 'mb-4' : ''"
+>
+  <div class="sidenav-body form wp-100">
+    <div class="sidenav-body-content">
+      <form [formGroup]="preferenceForm">
+        <div class="hr-bottom pb-5 mb-1">
+          <div class="form-field">
+            <p>Start Week on</p>
+
+            <ng-select formControlName="startWeek" class="w-295">
+              <ng-option value="0">Sunday</ng-option>
+              <ng-option value="1">Monday</ng-option>
+              <ng-option value="2">Tuesday</ng-option>
+              <ng-option value="3">Wednesday</ng-option>
+              <ng-option value="4">Thursday</ng-option>
+              <ng-option value="5">Friday</ng-option>
+              <ng-option value="6">Saturday</ng-option>
+            </ng-select>
+          </div>
+          <div class="form-field">
+            <p>Default Capacity</p>
+            <div class="side-info">
+              <ng-select
+                formControlName="capacity"
+                class="w-295 text-align-right"
+              >
+                <ng-option
+                  *ngFor="let defaultCapacity of defaultCapacityList"
+                  [value]="defaultCapacity"
+                  >{{ defaultCapacity }}</ng-option
+                >
+              </ng-select>
+              <p class="side-info-text">Hours per week</p>
+            </div>
+          </div>
+          <div class="form-field">
+            <p>Minimum Chargeable Time</p>
+            <div class="side-info">
+              <ng-select
+                formControlName="minimumChargeableTime"
+                class="w-295 text-align-right"
+              >
+                <ng-option value="00:00"
+                  >Actual Time (e.g as 2:11 to 2:11)</ng-option
+                >
+                <ng-option value="00:15">15 min (e.g 2:11 to 2:15)</ng-option>
+                <ng-option value="00:30">30 min (e.g 2:11 to 2:30)</ng-option>
+                <ng-option value="00:45">45 min (e.g 2:11 to 2:45)</ng-option>
+                <ng-option value="00:59">60 min (e.g 2:11 to 3:00)</ng-option>
+              </ng-select>
+            </div>
+          </div>
+          <div class="form-field">
+            <p>Create/Edit Costs & Rates</p>
+            <div class="side-info">
+              <ng-select
+                formControlName="isAdminFieldVisible"
+                class="w-295 text-align-right"
+              >
+                <ng-option value="0">Only Owner & Admin</ng-option>
+                <ng-option value="1"
+                  >All the users who have access to menu</ng-option
+                >
+              </ng-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr-bottom mb-1">
+          <div class="form-field">
+            <p>Timesheet Due on</p>
+            <div class="d-flex align-items-center">
+              <ng-select class="w-130" formControlName="timesheetDueOn">
+                <ng-option value="0">Sunday</ng-option>
+                <ng-option value="1">Monday</ng-option>
+                <ng-option value="2">Tuesday</ng-option>
+                <ng-option value="3">Wednesday</ng-option>
+                <ng-option value="4">Thursday</ng-option>
+                <ng-option value="5">Friday</ng-option>
+                <ng-option value="6">Saturday</ng-option>
+              </ng-select>
+              <span class="pl-1 pr-1">at</span>
+              <div class="form-field mb-0">
+                <ng-select class="w-120" formControlName="timesheetDueTime">
+                  <ng-option *ngFor="let hour of timeHours" [value]="hour.id">{{
+                    hour.value
+                  }}</ng-option>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <p>Timesheet Reminder</p>
+            <div class="form-field">
+              <mat-checkbox
+                class="p-0"
+                formControlName="isSendTimesheetReminder"
+                >Send the user a reminder to submit the timesheet each week's
+                end.
+              </mat-checkbox>
+            </div>
+            <div
+              class="d-flex align-items-center"
+              *ngIf="preferenceForm.controls.isSendTimesheetReminder.value"
+            >
+              <ng-select class="w-130" formControlName="timesheetReminderDays">
+                <ng-option value="1">Before 1 day(s)</ng-option>
+                <ng-option value="2">Before 2 day(s)</ng-option>
+              </ng-select>
+            </div>
+          </div>
+
+          <div *ngIf="preferenceForm.controls.isSendTimesheetReminder.value">
+            <div class="form-field mb-0">
+              <mat-checkbox
+                class="p-0"
+                formControlName="isSendTimesheetReminderAfterDueDate"
+                >After the timesheet due date
+              </mat-checkbox>
+            </div>
+            <div
+              class="form-field mt-1 mb-0"
+              *ngIf="
+                preferenceForm.controls.isSendTimesheetReminderAfterDueDate
+                  .value
+              "
+            >
+              <div class="d-flex align-items-center">
+                <ng-select
+                  class="w-130"
+                  formControlName="timesheetReminderAfterDueDays"
+                >
+                  <ng-option value="1">After 1 day(s)</ng-option>
+                  <ng-option value="2">After 2 day(s)</ng-option>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field mt-1">
+            <p>
+              Approval Reminder(Send an email when the user submits the
+              timesheet for approval)
+            </p>
+            <div class="d-flex align-items-center">
+              <ng-select
+                class="w-185"
+                formControlName="sendTimesheetApprovalReminderType"
+              >
+                <ng-option value="0">Never</ng-option>
+                <ng-option value="1">Immediately</ng-option>
+                <ng-option value="2">At the end of each week</ng-option>
+              </ng-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field remove-list">
+          <p>Time Format</p>
+
+          <ng-select
+            formControlName="timeFormat"
+            [readonly]="true"
+            class="w-295"
+          >
+            <ng-option value="12">12 hour clock (4:30pm)</ng-option>
+            <ng-option value="24">24 hour clock (16:20)</ng-option>
+          </ng-select>
+        </div>
+        <div class="form-field horizontal-radio-button">
+          <p>Time Mode</p>
+          <div>
+            <mat-radio-group formControlName="timeMode">
+              <mat-radio-button value="1" class="pb-5"
+                >Duration (e.g. 1.25 hours)</mat-radio-button
+              >
+              <mat-radio-button value="2"
+                >Start and end time (e.g. 2:00pm to 3:25pm)</mat-radio-button
+              >
+            </mat-radio-group>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<app-custom-notifications></app-custom-notifications>
+<div class="action-wrapper" *ngIf="preferenceForm.dirty">
+  <div class="sidenav-body-content">
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(false)"
+    >
+      Save
+    </button>
+
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(true)"
+    >
+      Save and Exit
+    </button>
+
+    <button
+      class="action-button secondary-button"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onCancel()"
+    >
+      Cancel Changes
+    </button>
+  </div>
+</div>

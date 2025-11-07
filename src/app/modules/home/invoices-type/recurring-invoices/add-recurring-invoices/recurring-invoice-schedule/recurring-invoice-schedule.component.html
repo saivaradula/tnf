@@ -1,0 +1,356 @@
+<div class="send-tab-content sidenav-body-content">
+  <form [formGroup]="scheduleForm">
+    <div class="form-field d-flex gap-10">
+      <p class="mb-0 topspace w-150">Repeat this invoice</p>
+      <div>
+        <div class="form-field-wrapper d-flex align-items-center gap-10">
+          <div class="schedule-list d-flex align-items-center gap-10">
+            <ng-select class="w-150" formControlName="recurringType">
+              <ng-option
+                *ngFor="let type of recurringTypeList"
+                [value]="type.value"
+              >
+                {{ type.name }}
+              </ng-option>
+            </ng-select>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value !==
+                  recurringType.Never &&
+                scheduleForm.controls.recurringType.value !==
+                  recurringType.Daily &&
+                scheduleForm.controls.recurringType.value !==
+                  recurringType.Monthly
+              "
+            >
+              every
+            </p>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value ===
+                recurringType.Monthly
+              "
+            >
+              on the
+            </p>
+          </div>
+          <div
+            class="schedule-list d-flex align-items-center gap-10"
+            *ngIf="
+              scheduleForm.controls.recurringType.value ===
+              recurringType.Monthly
+            "
+          >
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="dayOfMonth"
+            >
+              <ng-option *ngFor="let day of dayList" [value]="day.value"
+                >{{ day.lable }}
+              </ng-option>
+            </ng-select>
+            <p class="m-0">day of the month</p>
+          </div>
+
+          <div
+            class="schedule-list d-flex align-items-center gap-10"
+            *ngIf="
+              scheduleForm.controls.recurringType.value === recurringType.Weekly
+            "
+          >
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="dayOfWeek"
+            >
+              <ng-option
+                *ngFor="let week of weekList; let i = index"
+                [value]="i + 1"
+                >{{ week }}
+              </ng-option>
+            </ng-select>
+          </div>
+
+          <div
+            class="schedule-list d-flex align-items-center gap-10"
+            *ngIf="
+              scheduleForm.controls.recurringType.value === recurringType.Yearly
+            "
+          >
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="monthOfYear"
+            >
+              <ng-option
+                *ngFor="let month of monthList; let i = index"
+                [value]="i + 1"
+                >{{ month }}
+              </ng-option>
+            </ng-select>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value ===
+                  recurringType.Yearly ||
+                (scheduleForm.controls.recurringType.value ===
+                  recurringType.Custom &&
+                  scheduleForm.controls.scheduleSubPeriod.value ===
+                    scheduleSubPeriod.Year)
+              "
+            >
+              on the
+            </p>
+          </div>
+
+          <div
+            class="schedule-list d-flex align-items-center gap-10"
+            *ngIf="
+              scheduleForm.controls.recurringType.value === recurringType.Custom
+            "
+          >
+            <mat-form-field class="w-50">
+              <input
+                matInput
+                formControlName="separationCount"
+                oninput="this.value = this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');"
+                autocomplete="off"
+                required
+                maxlength="500"
+                style="text-align: center"
+              />
+            </mat-form-field>
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="scheduleSubPeriod"
+            >
+              <ng-option
+                *ngFor="let subPeriod of scheduleSubPeriodList"
+                [value]="subPeriod.value"
+              >
+                {{ subPeriod.name }}
+              </ng-option>
+            </ng-select>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value ===
+                  recurringType.Custom &&
+                scheduleForm.controls.scheduleSubPeriod.value ===
+                  scheduleSubPeriod.Year
+              "
+            >
+              in
+            </p>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value ===
+                  recurringType.Custom &&
+                scheduleForm.controls.scheduleSubPeriod.value ===
+                  scheduleSubPeriod.Week
+              "
+            >
+              on
+            </p>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value ===
+                  recurringType.Custom &&
+                scheduleForm.controls.scheduleSubPeriod.value ===
+                  scheduleSubPeriod.Month
+              "
+            >
+              on the
+            </p>
+          </div>
+        </div>
+        <div class="form-field-wrapper d-flex align-items-center gap-10">
+          <div
+            class="schedule-list d-flex align-items-center gap-10 mt-1"
+            *ngIf="
+              scheduleForm.controls.recurringType.value ===
+                recurringType.Custom &&
+              scheduleForm.controls.scheduleSubPeriod.value ===
+                scheduleSubPeriod.Week
+            "
+          >
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="dayOfWeek"
+            >
+              <ng-option
+                *ngFor="let week of weekList; let i = index"
+                [value]="i + 1"
+                >{{ week }}
+              </ng-option>
+            </ng-select>
+          </div>
+          <div
+            class="schedule-list d-flex align-items-center gap-10 mt-1"
+            *ngIf="
+              scheduleForm.controls.recurringType.value ===
+                recurringType.Custom &&
+              scheduleForm.controls.scheduleSubPeriod.value ===
+                scheduleSubPeriod.Year
+            "
+          >
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="monthOfYear"
+            >
+              <ng-option
+                *ngFor="let month of monthList; let i = index"
+                [value]="i + 1"
+                >{{ month }}
+              </ng-option>
+            </ng-select>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.recurringType.value ===
+                  recurringType.Yearly ||
+                (scheduleForm.controls.recurringType.value ===
+                  recurringType.Custom &&
+                  scheduleForm.controls.scheduleSubPeriod.value ===
+                    scheduleSubPeriod.Year)
+              "
+            >
+              on the
+            </p>
+          </div>
+          <div
+            class="schedule-list d-flex align-items-center gap-10 mt-1"
+            *ngIf="
+              scheduleForm.controls.recurringType.value ===
+                recurringType.Yearly ||
+              (scheduleForm.controls.recurringType.value ===
+                recurringType.Custom &&
+                (scheduleForm.controls.scheduleSubPeriod.value ===
+                  scheduleSubPeriod.Month ||
+                  scheduleForm.controls.scheduleSubPeriod.value ===
+                    scheduleSubPeriod.Year))
+            "
+          >
+            <ng-select
+              class="w-150"
+              [disableOptionCentering]="true"
+              formControlName="dayOfMonth"
+            >
+              <ng-option *ngFor="let day of dayList" [value]="day.value"
+                >{{ day.lable }}
+              </ng-option>
+            </ng-select>
+            <p class="m-0">day of the month</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-field d-flex align-items-center gap-10">
+      <p class="m-0 w-150">Create first invoice on</p>
+      <div class="d-flex align-items-center gap-10">
+        <div class="form-field-wrapper">
+          <div class="schedule-list d-flex align-items-center gap-10">
+            <mat-form-field
+              class="w-150"
+              (click)="onpicker.open()"
+              appearance="fill"
+            >
+              <input
+                matInput
+                readonly
+                [matDatepicker]="onpicker"
+                formControlName="startDate"
+                autocomplete="off"
+                required
+                [min]="minStartDate"
+                (dateChange)="setMinEndDate()"
+              />
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="onpicker"
+              ></mat-datepicker-toggle>
+              <mat-datepicker #onpicker></mat-datepicker>
+            </mat-form-field>
+            <p class="m-0">end</p>
+          </div>
+        </div>
+        <div class="form-field-wrapper">
+          <div class="schedule-list d-flex align-items-center gap-10">
+            <div class="d-flex align-items-center gap-10">
+              <ng-select
+                class="w-150"
+                [disableOptionCentering]="true"
+                formControlName="scheduleType"
+                (change)="setMinEndDate()"
+              >
+                <ng-option
+                  *ngFor="let type of scheduleTypeList"
+                  [value]="type.value"
+                >
+                  {{ type.name }}
+                </ng-option>
+              </ng-select>
+              <mat-form-field
+                *ngIf="
+                  scheduleForm.controls.scheduleType.value === scheduleType.On
+                "
+                class="w-150"
+                (click)="onpicker.open()"
+                appearance="fill"
+              >
+                <input
+                  matInput
+                  readonly
+                  [matDatepicker]="onpicker"
+                  formControlName="endDate"
+                  autocomplete="off"
+                  required
+                  [min]="minEndDate"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="onpicker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #onpicker></mat-datepicker>
+              </mat-form-field>
+              <mat-form-field
+                class="w-50"
+                *ngIf="
+                  scheduleForm.controls.scheduleType.value ===
+                  scheduleType.After
+                "
+              >
+                <input
+                  matInput
+                  formControlName="maxNumOfOccurrences"
+                  oninput="this.value = this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');"
+                  autocomplete="off"
+                  value="1"
+                  required
+                  maxlength="500"
+                  style="text-align: center"
+                />
+              </mat-form-field>
+            </div>
+            <p
+              class="m-0"
+              *ngIf="
+                scheduleForm.controls.scheduleType.value === scheduleType.After
+              "
+            >
+              Invoices
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

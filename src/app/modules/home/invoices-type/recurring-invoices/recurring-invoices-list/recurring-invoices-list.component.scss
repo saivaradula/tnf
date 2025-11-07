@@ -1,0 +1,29 @@
+.mat-table-wrapper {
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 135px;
+      min-width: 100%;
+      .onelineclamp {
+        max-width: 100px;
+        min-width: 80%;
+      }
+    }
+  }
+  height: calc(100vh - 215px);
+  overflow-x: scroll !important;
+  &-pagination {
+    height: calc(100vh - 136px);
+  }
+  &-full {
+    height: calc(100vh - 256px);
+  }
+  &-import {
+    height: calc(100vh - 415px);
+  }
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}

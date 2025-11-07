@@ -1,0 +1,325 @@
+<div class="sidemenu-hide">
+  <div class="d-flex h-100">
+    <app-side-list
+      [getModuleId]="moduleId"
+      [getModuleName]="moduleName"
+      (showSideListAction)="showSideListAction($event)"
+      [reloadSideList]="reloadSideList"
+      (toggleSideList)="toggleSideList($event)"
+    ></app-side-list>
+    <div
+      class="form"
+      [ngClass]="[
+        expenseForm.dirty ? 'mb-4' : '',
+        istoggleSideList ? 'hide-sidelist' : ''
+      ]"
+      *ngIf="!isShowSideListAction"
+    >
+      <form [formGroup]="expenseForm">
+        <div class="sidenav-body">
+          <div class="sidenav-body-content">
+            <div class="mat-dialog-wrapper form-list-content p-0 mb-1">
+              <div class="main-contain">
+                <div class="sidenav-header">
+                  <div class="d-flex align-items-center justify-space-between">
+                    <h2>
+                      <span>
+                        {{ headerText }}
+                      </span>
+                    </h2>
+                    <div>
+                      <button
+                        mat-button
+                        class="header-text-close d-flex align-items-center"
+                        disableRipple
+                        (click)="onCloseClick()"
+                      >
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex gap-20">
+              <div class="form-field suffix">
+                <p>Expense Type <span class="text-red">*</span></p>
+                <ng-select
+                  #expenseType
+                  (focus)="expenseType.open()"
+                  (valueChange)="expenseType.close()"
+                  formControlName="expenseType"
+                  panelClass="myPanelClass"
+                  [disableOptionCentering]="true"
+                  (change)="onExpenseTypeSelectionChange($event)"
+                  appearance="fill"
+                  [ngClass]="{
+                    'is-invalid':
+                      isFormSubmitted && getFormControls.expenseType.errors
+                  }"
+                >
+                  <ng-option
+                    *ngFor="let t1 of expenseTypeList"
+                    [value]="t1.universalId"
+                    >{{ t1.name }}</ng-option
+                  >
+                </ng-select>
+              </div>
+              <div class="form-field suffix">
+                <p>Client</p>
+                <ng-select
+                  #client
+                  cdkFocusInitial
+                  (focus)="client.open()"
+                  (valueChange)="client.close()"
+                  formControlName="client"
+                  panelClass="myPanelClass"
+                  [disableOptionCentering]="true"
+                  appearance="fill"
+                  [ngClass]="{
+                    'is-invalid':
+                      isFormSubmitted && getFormControls.client.errors
+                  }"
+                >
+                  <ng-option
+                    *ngFor="let cl of clientList"
+                    [value]="cl.universalId"
+                    >{{ cl.name }}</ng-option
+                  >
+                </ng-select>
+              </div>
+            </div>
+            <div class="d-flex gap-20">
+              <div class="form-field">
+                <p>Task</p>
+                <ng-select
+                  #task
+                  cdkFocusInitial
+                  (focus)="task.open()"
+                  (valueChange)="task.close()"
+                  formControlName="task"
+                  panelClass="myPanelClass"
+                  [disableOptionCentering]="true"
+                  appearance="fill"
+                  [ngClass]="{
+                    'is-invalid': isFormSubmitted && getFormControls.task.errors
+                  }"
+                >
+                  <ng-option
+                    *ngFor="let tl of taskList"
+                    [value]="tl.universalId"
+                    >{{ tl.name }}</ng-option
+                  >
+                </ng-select>
+              </div>
+              <div class="form-field" *ngIf="isRegularUser">
+                <p>User <span class="text-red">*</span></p>
+                <mat-form-field appearance="fill">
+                  <input
+                    matInput
+                    autocomplete="off"
+                    formControlName="users"
+                    readonly
+                  />
+                </mat-form-field>
+              </div>
+              <div class="form-field" *ngIf="isOwner || isAdmin">
+                <p>User <span class="text-red">*</span></p>
+                <ng-select
+                  formControlName="user"
+                  #user
+                  (focus)="user.open()"
+                  (valueChange)="user.close()"
+                  [disableOptionCentering]="true"
+                  required
+                >
+                  <ng-option
+                    *ngFor="let user of userList"
+                    [value]="user.universalId"
+                  >
+                    {{ user.fullName }}
+                  </ng-option>
+                </ng-select>
+              </div>
+            </div>
+            <div class="expense-listview">
+              <div class="form-field datepicker">
+                <p>Date</p>
+                <mat-form-field
+                  (click)="picker1.open()"
+                  appearance="fill"
+                  [ngClass]="{
+                    'is-invalid':
+                      isFormSubmitted && getFormControls.expenseDate.errors
+                  }"
+                >
+                  <input
+                    matInput
+                    readonly
+                    cdkFocusInitial
+                    [matDatepicker]="picker1"
+                    formControlName="expenseDate"
+                    autocomplete="off"
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="picker1"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #picker1></mat-datepicker>
+                </mat-form-field>
+              </div>
+              <div class="form-field" *ngIf="hasUnitPrice">
+                <p>No. of Units <span class="text-red">*</span></p>
+                <mat-form-field
+                  appearance="fill"
+                  class="text-align-right"
+                  [ngClass]="{
+                    'is-invalid':
+                      (isFormSubmitted &&
+                        getFormControls.numberOfUnits.errors) ||
+                      (isFormSubmitted &&
+                        getFormControls.numberOfUnits.value === 1)
+                  }"
+                >
+                  <input
+                    matInput
+                    numbersOnly
+                    formControlName="numberOfUnits"
+                    autocomplete="off "
+                    maxlength="8"
+                    (keyup)="onKeyUp()"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="form-field" *ngIf="hasUnitPrice">
+                <p>Unit Price (GBP)<span class="text-red">*</span></p>
+                <mat-form-field
+                  appearance="fill"
+                  [ngClass]="{
+                    'is-invalid':
+                      isFormSubmitted && getFormControls.unitPrice.errors
+                  }"
+                >
+                  <input
+                    class="text-align-right"
+                    matInput
+                    currencyMask
+                    type="text"
+                    formControlName="unitPrice"
+                    placeholder="0.00"
+                    autocomplete="off "
+                    [maxDigits]="8"
+                    appTwoDigitDecimalNumber
+                    (keyup)="onKeyUp()"
+                    oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                    [options]="{ allowNegative: false }"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="form-field">
+                <p>Total Price (GBP)<span class="text-red">*</span></p>
+                <mat-form-field
+                  class="text-align-right"
+                  appearance="fill"
+                  [ngClass]="{
+                    'is-invalid':
+                      isFormSubmitted && getFormControls.totalPrice.errors
+                  }"
+                >
+                  <input
+                    matInput
+                    currencyMask
+                    type="text"
+                    formControlName="totalPrice"
+                    placeholder="0.00"
+                    autocomplete="off"
+                    required
+                    [maxDigits]="18"
+                    appTwoDigitDecimalNumber
+                    [readonly]="hasUnitPrice"
+                    oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                    [options]="{ allowNegative: false }"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="form-field textarea">
+              <p>Notes</p>
+              <mat-form-field appearance="fill">
+                <textarea
+                  matInput
+                  cdkFocusInitial
+                  formControlName="notes"
+                  autocomplete="off"
+                  maxlength="500"
+                ></textarea>
+              </mat-form-field>
+            </div>
+            <div class="form-field notes">
+              <div class="form-field attached">
+                <p>Attach Receipt</p>
+                <img
+                  class="mr-1"
+                  [src]="fileURL"
+                  *ngIf="fileURL"
+                  height="100"
+                  width="100px"
+                  alt="Logo"
+                />
+                <a
+                  class="link hyperlink"
+                  (click)="onDeletePhoto()"
+                  *ngIf="isImageSelected"
+                  >Delete Photo</a
+                >
+                <div
+                  class="attachFile"
+                  [ngClass]="isImageSelected ? 'hidden' : ''"
+                >
+                  <mat-icon fontSet="material-icons-outlined"
+                    >cloud_upload</mat-icon
+                  >
+                  <input
+                    #fileupload
+                    type="file"
+                    accept="{{ accept }}"
+                    autocomplete="off"
+                    maxlength="100"
+                    formControlName="attachment"
+                    (change)="onFileSelected($event)"
+                    id="file"
+                    class="cursor-pointer"
+                  />
+                  <label for="file" class="cursor-pointer"
+                    ><strong>Choose a file</strong
+                    ><span class="dragndrop"> or drag it here</span>.</label
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <ul>
+                <li>
+                  <mat-checkbox
+                    class="example-margin"
+                    formControlName="isBillable"
+                    [checked]="true"
+                    >Billable Expense
+                  </mat-checkbox>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <app-buttons
+            *ngIf="expenseForm.dirty"
+            [getModuleId]="moduleId"
+            (triggerOnSaveClick)="onSave($event)"
+            (triggerOnCancelClick)="onCancel(true)"
+          >
+          </app-buttons>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

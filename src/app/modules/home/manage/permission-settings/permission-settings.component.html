@@ -1,0 +1,319 @@
+<div class="sidenav-body-content">
+  <div class="content-header">
+    <div class="content-header-input">
+      <mat-form-field appearance="fill" class="search-field">
+        <input
+          matInput
+          placeholder="Search"
+          autocomplete="off"
+          (keyup)="onSearch($event)"
+        />
+        <mat-icon>search</mat-icon>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="content-body">
+    <div class="sidenav-content-body pt-0 pb-0">
+      <div class="mat-table-wrapper" [ngClass]="isDirty ? 'grid-height' : ''">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          aria-describedby="Permission settings table"
+        >
+          <ng-container matColumnDef="blank-title">
+            <th mat-header-cell *matHeaderCellDef></th>
+          </ng-container>
+          <ng-container matColumnDef="admin-access">
+            <th mat-header-cell *matHeaderCellDef>Admin Access</th>
+          </ng-container>
+          <ng-container matColumnDef="manager-access">
+            <th mat-header-cell *matHeaderCellDef>Manager Access</th>
+          </ng-container>
+          <ng-container matColumnDef="regular-access">
+            <th mat-header-cell *matHeaderCellDef>Regular User Access</th>
+          </ng-container>
+
+          <ng-container matColumnDef="permission">
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="toggleAllClick()" disableRipple>
+                <mat-icon class="mat-icon-rtl-mirror">
+                  {{
+                    toggleAll ? "keyboard_arrow_down" : "keyboard_arrow_right"
+                  }}
+                </mat-icon>
+              </button>
+              Permissions
+            </th>
+            <td mat-cell *matCellDef="let data">
+              <div class="onelineclamp">
+                <button
+                  mat-button
+                  [style.visibility]="!data.expandable ? 'hidden' : ''"
+                  [style.marginLeft.px]="data.level * 20"
+                  (click)="treeControl.toggle(data)"
+                  disableRipple
+                >
+                  <mat-icon class="mat-icon-rtl-mirror">
+                    {{
+                      treeControl.isExpanded(data)
+                        ? "keyboard_arrow_down"
+                        : "keyboard_arrow_right"
+                    }}
+                  </mat-icon>
+                </button>
+                <span
+                  class="fw-bold"
+                  *ngIf="data.parentId === 0"
+                  title="{{ data.name }}"
+                  >{{ data.name }}</span
+                >
+                <span *ngIf="data.parentId > 0" title="{{ data.name }}">{{
+                  data.name
+                }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="admin">
+            <th mat-header-cell *matHeaderCellDef>
+              <div class="d-flex text-align-center gap-10">
+                <mat-checkbox
+                  [disabled]="
+                    isAllAdminFullSelected ||
+                    authorizedRoleId === authorizedRole.Admin ||
+                    authorizedRoleId === authorizedRole.Manager ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  [(ngModel)]="isAllAdminFullSelected"
+                  (change)="selectedAllAdmin(permissionType.Full)"
+                  >Full</mat-checkbox
+                >
+                <mat-checkbox
+                  [disabled]="
+                    isAllAdminViewSelected ||
+                    authorizedRoleId === authorizedRole.Admin ||
+                    authorizedRoleId === authorizedRole.Manager ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  [(ngModel)]="isAllAdminViewSelected"
+                  (change)="selectedAllAdmin(permissionType.View)"
+                  >View</mat-checkbox
+                >
+                <mat-checkbox
+                  [disabled]="
+                    isAllAdminNoneSelected ||
+                    authorizedRoleId === authorizedRole.Admin ||
+                    authorizedRoleId === authorizedRole.Manager ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  [(ngModel)]="isAllAdminNoneSelected"
+                  (change)="selectedAllAdmin(permissionType.None)"
+                  >None</mat-checkbox
+                >
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let data; let i = index">
+              <mat-radio-group
+                [disabled]="
+                  authorizedRoleId === authorizedRole.Admin ||
+                  authorizedRoleId === authorizedRole.Manager ||
+                  authorizedRoleId === authorizedRole.User ||
+                  data.isDisabled
+                "
+                aria-label="Select an option"
+                class="d-flex text-align-center gap-10"
+                (change)="onAdminSelected(data, $event.value)"
+                [(ngModel)]="data.isAdministrator"
+              >
+                <mat-radio-button [value]="permissionType.Full"
+                  >Full
+                </mat-radio-button>
+                <mat-radio-button [value]="permissionType.View"
+                  >View
+                </mat-radio-button>
+                <mat-radio-button [value]="permissionType.None"
+                  >None
+                </mat-radio-button>
+              </mat-radio-group>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="manager">
+            <th mat-header-cell *matHeaderCellDef>
+              <div class="d-flex text-align-center gap-10">
+                <mat-checkbox
+                  [(ngModel)]="isAllManagerFullSelected"
+                  [disabled]="
+                    isAllManagerFullSelected ||
+                    authorizedRoleId === authorizedRole.Manager ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  (change)="selectedAllManager(permissionType.Full)"
+                  >Full</mat-checkbox
+                >
+                <mat-checkbox
+                  [(ngModel)]="isAllManagerViewSelected"
+                  [disabled]="
+                    isAllManagerViewSelected ||
+                    authorizedRoleId === authorizedRole.Manager ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  (change)="selectedAllManager(permissionType.View)"
+                  >View</mat-checkbox
+                >
+                <mat-checkbox
+                  [(ngModel)]="isAllManagerNoneSelected"
+                  [disabled]="
+                    isAllManagerNoneSelected ||
+                    authorizedRoleId === authorizedRole.Manager ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  (change)="selectedAllManager(permissionType.None)"
+                  >None</mat-checkbox
+                >
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let data; let i = index">
+              <mat-radio-group
+                [disabled]="
+                  authorizedRoleId === authorizedRole.Manager ||
+                  authorizedRoleId === authorizedRole.User ||
+                  data.isDisabled
+                "
+                aria-label="Select an option"
+                class="d-flex text-align-center gap-10"
+                (change)="onManagerSelected(data, $event.value)"
+                [(ngModel)]="data.isManager"
+              >
+                <mat-radio-button [value]="permissionType.Full"
+                  >Full
+                </mat-radio-button>
+                <mat-radio-button [value]="permissionType.View" disableRipple
+                  >View
+                </mat-radio-button>
+                <mat-radio-button [value]="permissionType.None" disableRipple
+                  >None
+                </mat-radio-button>
+              </mat-radio-group>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="regularUser">
+            <th mat-header-cell *matHeaderCellDef>
+              <div class="d-flex text-align-center gap-10">
+                <mat-checkbox
+                  [(ngModel)]="isAllRegularUserFullSelected"
+                  [disabled]="
+                    isAllRegularUserFullSelected ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  (change)="selectedAllRegularUser(permissionType.Full)"
+                  >Full</mat-checkbox
+                >
+                <mat-checkbox
+                  [(ngModel)]="isAllRegularUserViewSelected"
+                  [disabled]="
+                    isAllRegularUserViewSelected ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  (change)="selectedAllRegularUser(permissionType.View)"
+                  >View</mat-checkbox
+                >
+                <mat-checkbox
+                  [(ngModel)]="isAllRegularUserNoneSelected"
+                  [disabled]="
+                    isAllRegularUserNoneSelected ||
+                    authorizedRoleId === authorizedRole.User
+                  "
+                  (change)="selectedAllRegularUser(permissionType.None)"
+                  >None</mat-checkbox
+                >
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let data; let i = index">
+              <mat-radio-group
+                aria-label="Select an option"
+                class="d-flex text-align-center gap-10"
+                [disabled]="
+                  authorizedRoleId === authorizedRole.User || data.isDisabled
+                "
+                (change)="onRegularUserSelected(data, $event.value)"
+                [(ngModel)]="data.isRegularUser"
+              >
+                <mat-radio-button [value]="permissionType.Full"
+                  >Full
+                </mat-radio-button>
+                <mat-radio-button [value]="permissionType.View" disableRipple
+                  >View
+                </mat-radio-button>
+                <mat-radio-button [value]="permissionType.None" disableRipple
+                  >None
+                </mat-radio-button>
+              </mat-radio-group>
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="
+              [
+                'blank-title',
+                'admin-access',
+                'manager-access',
+                'regular-access'
+              ];
+              sticky: true
+            "
+          ></tr>
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
+          ></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td
+              class="mat-cell"
+              [ngClass]="'text-align-center'"
+              [attr.colspan]="displayedColumns.length"
+            >
+              <span>No records found</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="action-wrapper" *ngIf="isDirty">
+  <div class="sidenav-body-content">
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(false)"
+    >
+      Save
+    </button>
+
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(true)"
+    >
+      Save and Exit
+    </button>
+
+    <button
+      class="action-button secondary-button"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onCancel()"
+    >
+      Cancel Changes
+    </button>
+  </div>
+</div>

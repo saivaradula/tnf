@@ -1,0 +1,7 @@
+@import "variables";
+
+.is-readonly {
+  div {
+    pointer-events: none;
+  }
+}

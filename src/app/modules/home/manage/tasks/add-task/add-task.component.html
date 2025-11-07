@@ -1,0 +1,266 @@
+<div class="d-flex h-100">
+  <app-side-list
+    *ngIf="!isHideSideList"
+    [getModuleId]="moduleId"
+    (showSideListAction)="showSideListAction($event)"
+    (toggleSideList)="toggleSideList()"
+    [reloadSideList]="reloadSideList"
+  ></app-side-list>
+
+  <div
+    class="form"
+    [ngClass]="{
+      'hide-sidelist': istoggleSideList,
+      'mb-4':
+        basicInfoDetails?.taskForm.dirty ||
+        subTasksDetails?.detailArray.dirty ||
+        this.taskClientsDetails?.isTaskClientUpdated
+    }"
+    *ngIf="!isShowSideListAction"
+  >
+    <div class="sidenav-body">
+      <div
+        class="sidenav-body-content"
+        *ngIf="!showAssignUsers && !showAssignClients"
+      >
+        <div class="mat-dialog-wrapper form-list-content p-0 mb-10">
+          <div class="main-contain">
+            <div class="sidenav-header">
+              <div class="d-flex align-items-center justify-space-between">
+                <h2>
+                  <span>
+                    {{ headerText }}
+                  </span>
+                </h2>
+                <div *ngIf="!isHideSideList">
+                  <button
+                    mat-button
+                    class="header-text-close d-flex align-items-center"
+                    disableRipple
+                    (click)="onCloseClick()"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="alert-message" *ngIf="isViewPermission$ | async">
+          <mat-icon class="material-icons-outlined">error_outline</mat-icon>
+          {{ commonNotificationText.ViewOnlyAccessMessage }}
+        </div>
+        <div>
+          <div class="analysis-wrap">
+            <div class="analysis-tab">
+              <mat-tab-group
+                mat-align-tabs="start"
+                disableRipple
+                animationDuration="0ms"
+                [selectedIndex]="selectedIndex"
+                (selectedTabChange)="tabClick($event)"
+              >
+                <mat-tab
+                  label="Overview"
+                  *ngIf="
+                    this.taskId !== defaultUniversalId && !isFromAssignTask
+                  "
+                >
+                  <div>
+                    <app-overview
+                      [taskId]="taskId"
+                      [moduleId]="moduleId"
+                      [triggerMonthChange]="triggerMonthChange"
+                    >
+                    </app-overview>
+                  </div>
+                </mat-tab>
+                <mat-tab label="Task Details">
+                  <div>
+                    <div class="accordion-toggle">
+                      <mat-icon
+                        (click)="toggleAccordion(); accordion.openAll()"
+                        *ngIf="isExpandAll"
+                      >
+                        keyboard_double_arrow_down
+                      </mat-icon>
+                      <mat-icon
+                        (click)="toggleAccordion(); accordion.closeAll()"
+                        *ngIf="!isExpandAll"
+                      >
+                        keyboard_double_arrow_up
+                      </mat-icon>
+                    </div>
+                    <mat-accordion [multi]="true" [expanded]="true">
+                      <mat-expansion-panel
+                        [expanded]="true"
+                        [ngClass]="
+                          (isViewPermission$ | async) ? 'is-readonly' : ''
+                        "
+                      >
+                        <mat-expansion-panel-header>
+                          <mat-panel-title>
+                            <div class="d-flex flex-column">
+                              <span>Basic Info</span>
+                            </div>
+                          </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <app-task-basic-info
+                          [triggerEditTaskBasicInfoData]="
+                            triggerEditTaskBasicInfoData
+                          "
+                        ></app-task-basic-info>
+                      </mat-expansion-panel>
+
+                      <mat-expansion-panel
+                        [ngClass]="
+                          (isViewPermission$ | async) ? 'is-readonly' : ''
+                        "
+                      >
+                        <mat-expansion-panel-header>
+                          <mat-panel-title>
+                            <span> Subtasks </span>
+                          </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <app-task-subtasks
+                          [triggerEditSubTaskData]="triggerEditSubTaskData"
+                        ></app-task-subtasks>
+                      </mat-expansion-panel>
+
+                      <mat-expansion-panel
+                        [ngClass]="{
+                          hidden: taskId === commonService.defaultGuidValue,
+                          'is-readonly': (isViewPermission$ | async)
+                        }"
+                      >
+                        <mat-expansion-panel-header>
+                          <mat-panel-title>
+                            <span> Users </span>
+                          </mat-panel-title>
+                          <button
+                            class="action-button mr-1 border-button"
+                            (click)="toggleAssignUser()"
+                            type="button"
+                            mat-button
+                            disableRipple
+                            [disabled]="isViewPermission$ | async"
+                          >
+                            Assign User
+                          </button>
+                        </mat-expansion-panel-header>
+                        <app-task-users
+                          [taskId]="taskId"
+                          [displayedTaskUserColumns]="displayedTaskUserColumns"
+                        ></app-task-users>
+                      </mat-expansion-panel>
+
+                      <mat-expansion-panel
+                        [ngClass]="{
+                          hidden: taskId === commonService.defaultGuidValue,
+                          'is-readonly': (isViewPermission$ | async)
+                        }"
+                      >
+                        <mat-expansion-panel-header>
+                          <mat-panel-title>
+                            <span> Clients </span>
+                          </mat-panel-title>
+                          <button
+                            class="action-button mr-1 border-button"
+                            (click)="toggleAssignClient()"
+                            type="button"
+                            mat-button
+                            disableRipple
+                            [disabled]="isViewPermission$ | async"
+                          >
+                            Assign Client
+                          </button>
+                        </mat-expansion-panel-header>
+                        <app-task-clients
+                          [taskId]="taskId"
+                          [displayedTaskClientColumns]="
+                            displayedTaskClientColumns
+                          "
+                        ></app-task-clients>
+                      </mat-expansion-panel>
+
+                      <mat-expansion-panel
+                        [ngClass]="{
+                          hidden: taskId === commonService.defaultGuidValue
+                        }"
+                      >
+                        <mat-expansion-panel-header>
+                          <mat-panel-title>
+                            <span> Jobs </span>
+                          </mat-panel-title>
+                          <button
+                            class="action-button mr-1 border-button"
+                            (click)="addJobClick(); $event.stopPropagation()"
+                            type="button"
+                            mat-button
+                            disableRipple
+                            [disabled]="isViewPermission$ | async"
+                          >
+                            Add Job
+                          </button>
+                        </mat-expansion-panel-header>
+                        <app-jobs-info
+                          [triggerId]="triggerTaskId"
+                        ></app-jobs-info>
+                      </mat-expansion-panel>
+                    </mat-accordion>
+                  </div>
+                </mat-tab>
+              </mat-tab-group>
+            </div>
+
+            <form
+              [formGroup]="monthForm"
+              *ngIf="selectedIndex === 0 && this.taskId !== defaultUniversalId"
+            >
+              <div class="analysis-btn">
+                <ng-select
+                  class="w-150"
+                  [disableOptionCentering]="true"
+                  formControlName="monthOfYear"
+                  (change)="monthChange()"
+                >
+                  <ng-option
+                    *ngFor="let month of monthList; let i = index"
+                    [value]="i + 1"
+                    >{{ month }}
+                  </ng-option>
+                </ng-select>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <app-buttons
+        *ngIf="
+          (basicInfoDetails?.taskForm.dirty ||
+            subTasksDetails?.detailArray.dirty ||
+            taskClientsDetails?.isTaskClientUpdated) &&
+          !(isViewPermission$ | async)
+        "
+        [getModuleId]="moduleId"
+        (triggerOnSaveClick)="onSave($event.isExit)"
+        (triggerOnCancelClick)="onCancel(true)"
+      >
+      </app-buttons>
+      <div *ngIf="showAssignUsers">
+        <app-assign-user
+          [taskId]="taskId"
+          [getModuleId]="moduleId"
+          (toggleAssignUser)="toggleAssignUser()"
+        ></app-assign-user>
+      </div>
+      <div *ngIf="showAssignClients">
+        <app-assign-client
+          [taskId]="taskId"
+          [getModuleId]="moduleId"
+          (toggleAssignClient)="toggleAssignClient()"
+        ></app-assign-client>
+      </div>
+    </div>
+  </div>
+</div>

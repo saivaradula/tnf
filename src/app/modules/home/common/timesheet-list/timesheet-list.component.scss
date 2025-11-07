@@ -1,0 +1,58 @@
+@import "variables";
+.mat-table-wrapper {
+  max-height: calc(100vh - 270px);
+  height: auto;
+  overflow: scroll;
+  .mat-table {
+    table-layout: inherit;
+    .mat-header-row {
+      .mat-header-cell {
+        padding: 0 8px;
+      }
+    }
+    .mat-row {
+      .mat-cell {
+        padding: 7px 8px;
+      }
+      &:last-child {
+        .mat-cell {
+          &:first-child {
+            .text-align-center {
+              text-align: left !important;
+            }
+          }
+        }
+      }
+    }
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+      &:last-child {
+        min-width: 92%;
+      }
+    }
+    .timelist-view {
+      width: 280px;
+      min-width: 100%;
+      &.timelist-day {
+        width: 179px;
+        min-width: 100%;
+      }
+    }
+  }
+  .mat-footer-row {
+    height: 37px;
+    .mat-cell {
+      text-align: center;
+    }
+  }
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}
+
+.space-right {
+  padding-right: 32px;
+}

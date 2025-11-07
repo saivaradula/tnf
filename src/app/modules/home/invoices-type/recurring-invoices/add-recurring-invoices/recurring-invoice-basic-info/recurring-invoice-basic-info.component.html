@@ -1,0 +1,994 @@
+<div class="sidenav-body">
+  <div
+    class="sidenav-body-content"
+    *ngIf="!showClientForm && !showCompanyForm && !showInvoiceSettingsForm"
+  >
+    <div class="panel-wrapper">
+      <div class="d-flex justify-space-between">
+        <div>
+          <div>
+            <form [formGroup]="clientForm">
+              <p class="fw-bold">Client</p>
+              <div class="mb-2">
+                <ng-select
+                  #client
+                  (blur)="client.close()"
+                  formControlName="fullName"
+                  panelClass="myPanelClass"
+                  [disableOptionCentering]="true"
+                  (change)="onClientSelectionChange($event)"
+                >
+                  <ng-option
+                    *ngFor="let cl of clientList"
+                    [value]="cl.universalId"
+                  >
+                    {{ cl.clientCode }} - {{ cl.fullName }}
+                  </ng-option>
+                </ng-select>
+              </div>
+              <div class="d-flex">
+                <div class="address">
+                  <p class="fw-bold">{{ clientDetails?.fullName }}</p>
+                  <p class="w-434">
+                    <span *ngIf="clientDetails?.addresses[0]?.address !== ''">
+                      {{ clientDetails?.addresses[0]?.address }}
+                    </span>
+                  </p>
+                  <p>
+                    <span *ngIf="clientDetails?.addresses[0]?.city !== ''">
+                      {{ clientDetails?.addresses[0]?.city }}
+                    </span>
+                  </p>
+                  <a class="link hyperlink" (click)="editClient()"
+                    >Edit Client Details</a
+                  >
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="panel-form">
+            <form [formGroup]="recurringInvoiceForm">
+              <div class="form-field datepicker">
+                <p>Invoice Date</p>
+                <mat-form-field
+                  appearance="fill"
+                  [ngClass]="{
+                    'light-bg': recurringInvoiceId !== defaultGuidValue
+                  }"
+                  (click)="picker.open()"
+                >
+                  <input
+                    matInput
+                    readonly
+                    [matDatepicker]="picker"
+                    formControlName="titleStartDate"
+                    autocomplete="off "
+                    (dateChange)="validationDates()"
+                    required
+                    [min]="minStartDate"
+                    [disabled]="recurringInvoiceId !== defaultGuidValue"
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="picker"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+              </div>
+              <div class="form-field">
+                <p class="d-flex align-items-center">
+                  Invoice ID <span class="text-red">*</span>
+                  <a
+                    href="javascript:void(0)"
+                    class="setting-icon-wrapper ml-5"
+                    (click)="editInvoiceSettings()"
+                    *ngIf="recurringInvoiceId === defaultGuidValue"
+                  >
+                    <mat-icon
+                      fontSet="material-icons-outlined"
+                      class="text-gray-100 setting-icon"
+                      >settings</mat-icon
+                    >
+                  </a>
+                </p>
+                <mat-form-field
+                  [ngClass]="{
+                    'light-bg': recurringInvoiceId !== defaultGuidValue
+                  }"
+                >
+                  <input
+                    matInput
+                    formControlName="recurringInvoiceId"
+                    autocomplete="off "
+                    required
+                    maxlength="16"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="form-field">
+                <p>Ref/P.O/S.O/Estimate ID</p>
+                <mat-form-field>
+                  <input
+                    matInput
+                    formControlName="estimateId"
+                    autocomplete="off"
+                    maxlength="500 "
+                  />
+                </mat-form-field>
+              </div>
+              <div class="form-field">
+                <p>Payment Due</p>
+                <div class="w-100">
+                  <ng-select
+                    #paymentDue
+                    (focus)="paymentDue.open()"
+                    (blur)="paymentDue.close()"
+                    formControlName="paymentDue"
+                    bindValue="universalId"
+                    bindLabel="name"
+                    panelClass="myPanelClass"
+                    [disableOptionCentering]="true"
+                    (change)="onPaymentDueChange($event)"
+                  >
+                    <ng-option
+                      *ngFor="let due of paymentDueTermsList"
+                      [value]="due.universalId"
+                      >{{ due.name }}
+                    </ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div
+                class="form-field"
+                *ngIf="recurringInvoiceForm.controls.paymentDue.value === 2"
+              >
+                <p></p>
+                <div class="w-100">
+                  <mat-form-field appearance="fill" (click)="picker.open()">
+                    <input
+                      matInput
+                      readonly
+                      [matDatepicker]="picker"
+                      formControlName="dueDate"
+                      autocomplete="off "
+                      [min]="recurringInvoiceForm.value.titleStartDate"
+                      required
+                    />
+                    <mat-datepicker-toggle
+                      matSuffix
+                      [for]="picker"
+                    ></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                  </mat-form-field>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-inner-content"></div>
+  </div>
+  <div
+    class="sidenav-body-content"
+    *ngIf="!showClientForm && !showCompanyForm && !showInvoiceSettingsForm"
+  >
+    <div class="info-inner-main">
+      <p class="mb-1 font-size-16"><strong>Details</strong></p>
+      <form [formGroup]="recurringInvoiceDetailForm">
+        <ng-container formArrayName="recurringInvoiceDetailArray">
+          <div class="sidenav-table sidenav-table-input">
+            <div class="mat-table-wrapper">
+              <table
+                mat-table
+                [dataSource]="tableDataSource"
+                aria-describedby="Recurring invoices basic info table"
+              >
+                <ng-container matColumnDef="type">
+                  <th mat-header-cell *matHeaderCellDef class="w-90">
+                    <span class="detail-title">{{
+                      dynamicColumnList[0].optionId === 2
+                        ? dynamicColumnList[0].settingValue
+                        : dynamicColumnList[0].primaryName
+                    }}</span>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                  >
+                    <ng-select
+                      #type
+                      (focus)="type.open()"
+                      (blur)="type.close()"
+                      class="wp-100 detail-column"
+                      panelClass="myPanelClass"
+                      [disableOptionCentering]="true"
+                      formControlName="typeId"
+                      (change)="onTypeSelectionChange($event, i)"
+                    >
+                      <ng-option
+                        *ngFor="let type of typesList | useEnumValue"
+                        [value]="+type.key"
+                        >{{ type.value }}
+                      </ng-option>
+                    </ng-select>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="job/task">
+                  <th mat-header-cell *matHeaderCellDef class="w-200">
+                    <span class="detail-title">{{
+                      dynamicColumnList[1].optionId === 2
+                        ? dynamicColumnList[1].settingValue
+                        : dynamicColumnList[1].primaryName
+                    }}</span>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                    class="project"
+                  >
+                    <mat-form-field
+                      class="wp-100"
+                      *ngIf="
+                        +recurringInvoiceDetailArray.controls[i].get('typeId')
+                          ?.value === typesList.Service
+                      "
+                    >
+                      <img
+                        src="assets/images/nonbillable.svg"
+                        class="pl-10 icon-top"
+                        alt="Non Billable"
+                        matPrefix
+                      />
+                      <input
+                        cdkFocusInitial
+                        type="text"
+                        matInput
+                        formControlName="itemName"
+                        [matAutocomplete]="auto"
+                        maxlength="100"
+                        #trigger="matAutocompleteTrigger"
+                        appAutocompletePosition="trigger"
+                        (keyup)="onJobSearch($event)"
+                      />
+                      <mat-icon class="downarrow" matSuffix
+                        >keyboard_arrow_down</mat-icon
+                      >
+                      <mat-autocomplete
+                        class="inner-width"
+                        #auto="matAutocomplete"
+                        role="listbox"
+                        (optionSelected)="onJobSelectionChange($event, i)"
+                        #jobTaskSelect
+                      >
+                        <mat-option
+                          *ngFor="let option of jobTaskList"
+                          [value]="option.name"
+                        >
+                          <span class="d-flex align-items-center">
+                            <img
+                              src="assets/images/nonbillable.svg"
+                              class="pr-5"
+                              alt="Non Billable"
+                            />
+                            {{ option.name }}
+                          </span>
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+
+                    <mat-form-field
+                      appearance="fill"
+                      class="wp-100"
+                      *ngIf="
+                        +recurringInvoiceDetailArray.controls[i].get('typeId')
+                          ?.value === typesList.Expense
+                      "
+                    >
+                      <input
+                        type="text"
+                        matInput
+                        formControlName="itemName"
+                        [matAutocomplete]="auto"
+                        maxlength="255"
+                        (keyup)="onExpenseSearch($event, i)"
+                      />
+                      <mat-icon class="downarrow" matSuffix
+                        >keyboard_arrow_down</mat-icon
+                      >
+                      <mat-autocomplete
+                        #auto="matAutocomplete"
+                        (optionSelected)="onExpenseSelectionChange($event, i)"
+                        #input
+                      >
+                        <mat-option
+                          *ngFor="let option of expenseTaskList"
+                          [value]="option.name"
+                        >
+                          {{ option.name }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+
+                    <mat-form-field
+                      class="wp-100"
+                      floatLabel="never"
+                      *ngIf="
+                        +recurringInvoiceDetailArray.controls[i].get('typeId')
+                          ?.value === typesList.Adhoc
+                      "
+                    >
+                      <input
+                        matInput
+                        formControlName="itemName"
+                        [ngClass]="'text-align-left'"
+                      />
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="description">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <span class="detail-title">{{
+                      dynamicColumnList[2].optionId === 2
+                        ? dynamicColumnList[2].settingValue
+                        : dynamicColumnList[2].primaryName
+                    }}</span>
+                    <span class="text-red">*</span>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                    class="description"
+                  >
+                    <mat-form-field
+                      appearance="fill"
+                      class="wp-100"
+                      *ngIf="
+                        +recurringInvoiceDetailArray.controls[i].get('typeId')
+                          ?.value === typesList.Service
+                      "
+                      [ngClass]="{
+                        'is-invalid':
+                          isFormValid &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.errors
+                      }"
+                    >
+                      <input
+                        type="text"
+                        matInput
+                        formControlName="subItemName"
+                        [matAutocomplete]="auto"
+                        required
+                        maxlength="255"
+                        #trigger="matAutocompleteTrigger"
+                        appAutocompletePosition="trigger"
+                        (keyup)="onSubtaskSearch($event, i)"
+                      />
+                      <mat-icon class="downarrow" matSuffix
+                        >keyboard_arrow_down</mat-icon
+                      >
+                      <mat-autocomplete
+                        #auto="matAutocomplete"
+                        (optionSelected)="onSubtaskSelection($event, i)"
+                        #input
+                      >
+                        <mat-option
+                          *ngFor="let option of jobSubTaskList[i]"
+                          [value]="option.name"
+                        >
+                          {{ option.name }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+
+                    <mat-form-field
+                      class="wp-100"
+                      floatLabel="never"
+                      *ngIf="
+                        +recurringInvoiceDetailArray.controls[i].get('typeId')
+                          ?.value === typesList.Expense ||
+                        +recurringInvoiceDetailArray.controls[i].get('typeId')
+                          ?.value === typesList.Adhoc
+                      "
+                      [ngClass]="{
+                        'is-invalid':
+                          isFormValid &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.errors
+                      }"
+                    >
+                      <input
+                        matInput
+                        formControlName="subItemName"
+                        [ngClass]="'text-align-left'"
+                        required
+                      />
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="hrs/qty">
+                  <th mat-header-cell *matHeaderCellDef class="w-70">
+                    <span class="detail-title">{{
+                      dynamicColumnList[3].optionId === 2
+                        ? dynamicColumnList[3].settingValue
+                        : dynamicColumnList[3].primaryName
+                    }}</span>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                  >
+                    <mat-form-field
+                      class="wp-100"
+                      floatLabel="never"
+                      [ngClass]="{
+                        'light-bg':
+                          recurringInvoiceDetailArray.controls[i].get('typeId')
+                            ?.value === typesList.Expense &&
+                          expenseTaskList.length > 0 &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.value !== defaultGuidValue
+                      }"
+                    >
+                      <input
+                        matInput
+                        numbersOnly
+                        [value]="
+                          element.totalQuantity ? element.totalQuantity : 0
+                        "
+                        formControlName="totalQuantity"
+                        maxlength="4"
+                        [ngClass]="'text-align-left'"
+                        (keyup)="
+                          +recurringInvoiceDetailArray.controls[i].get('typeId')
+                            ?.value === typesList.Expense &&
+                          expenseTaskList.length > 0 &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.value !== defaultGuidValue
+                            ? $event.stopPropagation()
+                            : onQtyKeyUp($event, i)
+                        "
+                        [readonly]="
+                          +recurringInvoiceDetailArray.controls[i].get('typeId')
+                            ?.value === typesList.Expense &&
+                          expenseTaskList.length > 0 &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.value !== defaultGuidValue
+                        "
+                      />
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="price">
+                  <th mat-header-cell *matHeaderCellDef class="w-70">
+                    <span class="detail-title">{{
+                      dynamicColumnList[4].optionId === 2
+                        ? dynamicColumnList[4].settingValue
+                        : dynamicColumnList[4].primaryName
+                    }}</span>
+                    <span class="text-red">*</span>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                  >
+                    <mat-form-field
+                      class="wp-100"
+                      floatLabel="never"
+                      [ngClass]="{
+                        'light-bg':
+                          +recurringInvoiceDetailArray.controls[i].get('typeId')
+                            ?.value === typesList.Expense &&
+                          expenseTaskList.length > 0 &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.value !== defaultGuidValue
+                      }"
+                      [ngClass]="{
+                        'is-invalid':
+                          isFormValid &&
+                          recurringInvoiceDetailArray.controls[i].get('price')
+                            ?.errors
+                      }"
+                    >
+                      <input
+                        matInput
+                        currencyMask
+                        [value]="element.price"
+                        formControlName="price"
+                        required
+                        (keyup)="
+                          +recurringInvoiceDetailArray.controls[i].get('typeId')
+                            ?.value === typesList.Expense &&
+                          expenseTaskList.length > 0 &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.value !== defaultGuidValue
+                            ? $event.stopPropagation()
+                            : onPriceKeyUp($event, i)
+                        "
+                        autocomplete="off"
+                        maxlength="8"
+                        [ngClass]="'text-align-left'"
+                        [readonly]="
+                          +recurringInvoiceDetailArray.controls[i].get('typeId')
+                            ?.value === typesList.Expense &&
+                          expenseTaskList.length > 0 &&
+                          recurringInvoiceDetailArray.controls[i].get(
+                            'subItemName'
+                          )?.value !== defaultGuidValue
+                        "
+                        [options]="{ allowNegative: false }"
+                      />
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="amount">
+                  <th mat-header-cell *matHeaderCellDef class="w-70">
+                    <span class="detail-title">{{
+                      dynamicColumnList[5].optionId === 2
+                        ? dynamicColumnList[5].settingValue
+                        : dynamicColumnList[5].primaryName
+                    }}</span>
+                    <span class="text-red">*</span>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                  >
+                    <mat-form-field floatLabel="never" class="wp-100 light-bg">
+                      <input
+                        matInput
+                        currencyMask
+                        [value]="element.amount"
+                        formControlName="amount"
+                        [ngClass]="'text-align-left'"
+                      />
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="closeButton">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    class="w-15 text-align-center"
+                  >
+                    <app-column-selector
+                      (getAllItemList)="getAllItemList($event)"
+                      [selectedItems]="dynamicColumnList"
+                      [allCheckboxSelected]="isAllSelected"
+                      [isShowColumn]="isShowColumn"
+                      [triggerDynamicColumnData]="triggerDynamicColumnData"
+                    ></app-column-selector>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element; let i = index"
+                    [formGroupName]="i"
+                    class="text-align-center"
+                  >
+                    <button
+                      type="button"
+                      mat-button
+                      disableRipple
+                      class="close-btn"
+                      (click)="recurringInvoiceDeletedDetail(i, element)"
+                    >
+                      <mat-icon>highlight_off</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="
+                    displayRecurringInvoiceDetailColumns;
+                    sticky: true
+                  "
+                ></tr>
+                <tr
+                  mat-row
+                  *matRowDef="
+                    let row;
+                    columns: displayRecurringInvoiceDetailColumns
+                  "
+                ></tr>
+              </table>
+            </div>
+          </div>
+        </ng-container>
+      </form>
+      <div class="mt-1 mb-1">
+        <a
+          class="link hyperlink"
+          (click)="addNewRow()"
+          href="javascript:void(0)"
+          >Add New Line</a
+        >
+      </div>
+    </div>
+    <div class="inner-total">
+      <div class="d-flex align-items-center justify-space-between">
+        <div class="d-flex align-items-center fw-bold">
+          <div class="mr-2">
+            <p class="total-text">Subtotal</p>
+            <p>£ {{ subTotal | number : "1.2-2" }}</p>
+          </div>
+
+          <div class="mr-2" *ngIf="isDiscountAdded">
+            <p class="total-text">Discount ({{ selectedDiscountType }})</p>
+            <a
+              class="link hyperlink"
+              (click)="showDiscount()"
+              href="javascript:void(0)"
+              ><span *ngIf="selectedDiscountType === discountType.Euro">£ </span
+              >{{ discountedValue | number : "1.2-2" }}</a
+            >
+          </div>
+
+          <div class="mr-2" *ngIf="isCostRateAdded">
+            <p class="total-text">Additional Cost ({{ selectedCostType }})</p>
+            <a
+              class="link hyperlink"
+              (click)="showCost()"
+              href="javascript:void(0)"
+              ><span *ngIf="selectedCostType === discountType.Euro">£ </span
+              >{{ costValue | number : "1.2-2" }}</a
+            >
+          </div>
+
+          <div class="mr-2">
+            <p>
+              Tax
+              <button
+                mat-button
+                disableRipple
+                [matMenuTriggerFor]="isVatRegistered ? menu1 : null"
+                #menuTrigger="matMenuTrigger"
+                class="show-tax-button"
+              >
+                <mat-icon>keyboard_arrow_down</mat-icon>
+              </button>
+            </p>
+            <p>£ {{ totalVatTax | number : "1.2-2" }}</p>
+          </div>
+
+          <div>
+            <p>Total Amount (GBP)</p>
+            <p>£ {{ totalAmount | number : "1.2-2" }}</p>
+          </div>
+        </div>
+        <div class="mr-1 pr-5">
+          <button
+            mat-button
+            [matMenuTriggerFor]="menu"
+            disableRipple
+            [disabled]="isDiscountCost"
+          >
+            <mat-icon>add_circle_outline</mat-icon>
+          </button>
+          <mat-menu
+            #menu="matMenu"
+            class="action-menu cost-menu"
+            xPosition="before"
+          >
+            <button mat-menu-item disableRipple (click)="showDiscount()">
+              <mat-icon> local_offer </mat-icon>Discount
+            </button>
+            <button mat-menu-item disableRipple (click)="showCost()">
+              <mat-icon>add_circle_outline</mat-icon>Add Cost
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+      <mat-menu
+        #menu1="matMenu"
+        class="action-menu taxes-details"
+        xPosition="before"
+      >
+        <span>
+          <div class="sidenav-body-content">
+            <div class="form-field-title">
+              <p class="font-size-16 m-0"><strong>Taxes</strong></p>
+            </div>
+            <div class="taxes-wrapper mr-10 ml-10 pt-10 pl-0 pr-0 hr-top">
+              <div class="taxes-list d-flex">
+                <p class="mb-0" title="{{ selectedTax?.name }}">
+                  <span class="onelineclamp pr-5">{{ selectedTax?.name }} </span
+                  >| {{ selectedTax?.rate }} %
+                </p>
+              </div>
+            </div>
+          </div>
+        </span>
+      </mat-menu>
+      <div class="offer" *ngIf="showDiscountSection || showCostSection">
+        <form
+          [formGroup]="discountForm"
+          *ngIf="showDiscountSection"
+          class="d-flex align-items-center justify-space-between wp-100 discount"
+        >
+          <div class="d-flex align-items-center gap-20 wp-100">
+            <div>
+              <span class="display-inline w-80">Discount</span>
+            </div>
+            <div>
+              <mat-form-field>
+                <input
+                  matInput
+                  autocomplete="off "
+                  maxlength="255"
+                  formControlName="discountName"
+                />
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-select
+                  panelClass="myPanelClass"
+                  [disableOptionCentering]="true"
+                  formControlName="discountType"
+                  (selectionChange)="onDiscountTypeSelection($event)"
+                >
+                  <mat-option value="0">£</mat-option>
+                  <mat-option value="1">%</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field class="w-100">
+                <input
+                  *ngIf="selectedDiscountType === discountType.Euro"
+                  matInput
+                  currencyMask
+                  autocomplete="off "
+                  maxlength="10"
+                  formControlName="discountValue"
+                  (keyup)="onAddDiscountValue()"
+                  [options]="{ allowNegative: false }"
+                />
+                <input
+                  *ngIf="selectedDiscountType === discountType.Percentage"
+                  matInput
+                  type="text"
+                  autocomplete="off "
+                  maxlength="5"
+                  formControlName="discountValue"
+                  (keyup)="onAddDiscountValue()"
+                  appPercentageDirective
+                />
+              </mat-form-field>
+            </div>
+          </div>
+          <div
+            class="d-flex align-items-center ml-1 gap-20 wp-100"
+            *ngIf="isDiscountExceeds"
+          >
+            <span class="display-inline"
+              >The discount amount cannot exceed the limit of subtotal</span
+            >
+          </div>
+          <div
+            class="d-flex align-items-center gap-10 justify-content-end wp-100 mr-1 pr-5"
+          >
+            <span>
+              <span *ngIf="selectedDiscountType === discountType.Euro">{{
+                selectedDiscountType
+              }}</span>
+              {{ discountedValue | number : "1.2-2" }}
+              <span *ngIf="selectedDiscountType === discountType.Percentage">{{
+                selectedDiscountType
+              }}</span></span
+            >
+            <button mat-button disableRipple (click)="onDiscountAdd()">
+              <mat-icon>add_circle_outline</mat-icon>
+            </button>
+            <button mat-button disableRipple (click)="onDiscountDelete()">
+              <mat-icon class="text-primary-400">delete_outline</mat-icon>
+            </button>
+          </div>
+        </form>
+
+        <form
+          [formGroup]="costForm"
+          *ngIf="showCostSection"
+          class="d-flex align-items-center justify-space-between wp-100 discount"
+        >
+          <div class="d-flex align-items-center gap-20 wp-100">
+            <div>
+              <span class="display-inline w-100">Additional Cost</span>
+            </div>
+            <div>
+              <mat-form-field>
+                <input
+                  matInput
+                  autocomplete="off "
+                  maxlength="255"
+                  formControlName="costName"
+                />
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field appearance="fill" class="w-100">
+                <mat-select
+                  panelClass="myPanelClass"
+                  [disableOptionCentering]="true"
+                  formControlName="costType"
+                  (selectionChange)="onCostTypeSelection($event)"
+                >
+                  <mat-option value="0">£</mat-option>
+                  <mat-option value="1">%</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field class="w-100">
+                <input
+                  *ngIf="selectedCostType === discountType.Euro"
+                  matInput
+                  currencyMask
+                  autocomplete="off "
+                  maxlength="10"
+                  formControlName="costValue"
+                  (keyup)="onAddCostValue()"
+                  [options]="{ allowNegative: false }"
+                />
+                <input
+                  *ngIf="selectedCostType === discountType.Percentage"
+                  matInput
+                  type="text"
+                  autocomplete="off "
+                  maxlength="5"
+                  formControlName="costValue"
+                  (keyup)="onAddCostValue()"
+                  appPercentageDirective
+                />
+              </mat-form-field>
+            </div>
+          </div>
+          <div
+            class="d-flex align-items-center gap-10 justify-content-end wp-100 mr-1 pr-5"
+          >
+            <span>
+              <span *ngIf="selectedCostType === discountType.Euro">{{
+                selectedCostType
+              }}</span>
+              {{ costValue | number : "1.2-2" }}
+              <span *ngIf="selectedCostType === discountType.Percentage">{{
+                selectedCostType
+              }}</span></span
+            >
+            <button mat-button disableRipple (click)="onCostAdd()">
+              <mat-icon>add_circle_outline</mat-icon>
+            </button>
+            <button mat-button disableRipple (click)="onCostDelete()">
+              <mat-icon class="text-primary-400">delete_outline</mat-icon>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="form-field textarea mt-1">
+      <p>Footer</p>
+      <form [formGroup]="footerForm">
+        <mat-form-field class="wp-100">
+          <textarea
+            matInput
+            formControlName="footer"
+            autocomplete="off"
+            maxlength="500"
+          ></textarea>
+        </mat-form-field>
+      </form>
+    </div>
+    <div class="border-box mb-1" *ngIf="!stripeList?.length">
+      <div class="payment-types">
+        <div class="d-flex align-items-center justify-space-between wp-100">
+          <div class="border-box-content">
+            <div>
+              <p class="fw-bold">Offer card payments by stripe</p>
+              <p>Use our stripe integration to get paid faster</p>
+            </div>
+          </div>
+          <button mat-button disableRipple (click)="showstripeAccount()">
+            <mat-icon>keyboard_arrow_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="stripeList?.length" class="strip border-box">
+      <div>
+        <div class="stripe-accounts">
+          <div class="d-flex align-items-center justify-space-between">
+            <div class="d-flex align-items-center justify-space-between gap-10">
+              <mat-icon class="text-gray-100" fontSet="material-icons-outlined"
+                >account_balance</mat-icon
+              >
+              <span class="font-size-16">{{ stripeList[0].emailAddress }}</span>
+            </div>
+            <div class="d-flex align-items-center justify-space-between gap-40">
+              <span class="font-size-16">{{
+                stripeList[0].createdOn | date : "dd-LLL-yyyy"
+              }}</span>
+              <button
+                mat-button
+                (click)="removeStripeAccount()"
+                disableRipple
+                title="Delete"
+              >
+                <mat-icon
+                  fontSet="material-icons-outlined"
+                  class="text-gray-100"
+                  >delete</mat-icon
+                >
+              </button>
+              <button
+                mat-button
+                disableRipple
+                *ngIf="false"
+                class="account-detail"
+              >
+                <mat-icon class="text-red">remove_circle_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+          <div
+            *ngIf="!stripeList[0].isAuthenticated"
+            class="d-flex align-items-center gap-10 mt-1"
+          >
+            <mat-icon fontSet="material-icons-outlined" class="text-danger-100"
+              >info</mat-icon
+            >
+            <a
+              href="javascript:void(0)"
+              (click)="reauthenticate()"
+              class="text-primary"
+              >Click here to reauthenticate your stripe account</a
+            >
+          </div>
+        </div>
+        <div class="add-account pt-1" *ngIf="false">
+          <button mat-button disableRipple>
+            <mat-icon class="text-gray-300 mr-1">person_pin </mat-icon>
+            <span class="text-gray-300">Use Another Account</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="border-box mb-1"
+      style="margin-top: 20px !important; display: none"
+    >
+      <div
+        class="d-flex align-items-center justify-space-between send-box-details"
+      >
+        <div class="d-flex align-items-center justify-space-between gap-20">
+          <img
+            style="width: 34px; height: 34px"
+            src="https://www.capium.com/wp-content/themes/Capium/fav/favicon-96x96.png"
+            alt="Capium"
+          />
+          <div>
+            <p>Pay</p>
+          </div>
+        </div>
+        <div><p class="fw-bold text-primary m-0">Coming soon...</p></div>
+      </div>
+    </div>
+  </div>
+</div>

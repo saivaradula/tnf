@@ -1,0 +1,175 @@
+<div>
+  <h2 class="font-size-16 common-title fw-bold text-gray pt-1">Clients</h2>
+  <div class="card-body">
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      aria-describedby="Projects inprogress Table"
+    >
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="w-50">ID</th>
+        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="clients">
+        <th mat-header-cell *matHeaderCellDef>Client</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.clients }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef class="w-140">Contact Name</th>
+        <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="d-flex align-items-center">
+            <span class="onelineclamp" title="{{ element.email }}">
+              {{ element.email }}
+            </span>
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef>Phone No</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.phone }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="task">
+        <th mat-header-cell *matHeaderCellDef>Task</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.task }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="w-100">Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-active">{{ element.status }}</span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+</div>
+
+<div>
+  <h2 class="font-size-16 common-title fw-bold mt-1">Tasks</h2>
+  <div class="card-body">
+    <table
+      mat-table
+      [dataSource]="dataSourcetask"
+      aria-describedby="Projects inprogress Table"
+    >
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="tasks">
+        <th mat-header-cell *matHeaderCellDef>Task</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.tasks }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="subtask">
+        <th mat-header-cell *matHeaderCellDef>Sub Task</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.subtask }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-active">{{ element.status }}</span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumnstask"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumnstask"></tr>
+    </table>
+  </div>
+</div>
+
+<div>
+  <h2 class="font-size-16 common-title fw-bold mt-1">User</h2>
+  <div class="card-body">
+    <table
+      mat-table
+      [dataSource]="dataSourceteammate"
+      aria-describedby="Projects inprogress Table"
+    >
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="w-50">ID</th>
+        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>User</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.user }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.email }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.type }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="billablerate">
+        <th mat-header-cell *matHeaderCellDef>Billable Rate (GBP)</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">£ {{ element.billablerate }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="costrate">
+        <th mat-header-cell *matHeaderCellDef>Cost Rate (GBP)</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">£ {{ element.costrate }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-active">{{ element.status }}</span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumnsteammate"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumnsteammate"></tr>
+    </table>
+  </div>
+</div>
+
+<div>
+  <h2 class="font-size-16 common-title fw-bold mt-1">Expense Types</h2>
+  <div class="card-body">
+    <table
+      mat-table
+      [dataSource]="dataSourceexpense"
+      aria-describedby="Projects inprogress Table"
+    >
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="expense">
+        <th mat-header-cell *matHeaderCellDef>Expense Type</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="white-space-nowrap">{{ element.expense }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="status-active">{{ element.status }}</span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumnsexpense"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumnsexpense"></tr>
+    </table>
+  </div>
+</div>

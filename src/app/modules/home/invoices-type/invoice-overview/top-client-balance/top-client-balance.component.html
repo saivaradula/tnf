@@ -1,0 +1,67 @@
+<div class="hr-bottom">
+  <div class="d-flex align-items-center justify-space-between pb-1">
+    <p class="font-size-16 text-gray mb-0">Top 5 Clients With Balance</p>
+  </div>
+</div>
+<div
+  id="chart"
+  class="d-none"
+  *ngIf="
+    chartOptions &&
+    clientBalanceByInvoiceId?.categories?.length !== 0 &&
+    clientBalanceByInvoiceId?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [xaxis]="chartOptions.xaxis!"
+    [yaxis]="chartOptions.yaxis!"
+    [legend]="chartOptions.legend!"
+    [fill]="chartOptions.fill!"
+    [stroke]="chartOptions.stroke!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div class="cust-height">
+  <ejs-chart
+    style="display: block"
+    [chartArea]="chartArea"
+    [width]="width"
+    align="center"
+    id="clientbalance"
+    [primaryXAxis]="primaryXAxis"
+    [primaryYAxis]="primaryYAxis"
+    [tooltip]="tooltip"
+    (load)="load($event)"
+    [legendSettings]="legend"
+  >
+    <e-series-collection>
+      <e-series
+        [dataSource]="data"
+        fill="#7CB5EC"
+        type="Bar"
+        xName="Country"
+        yName="GDP"
+        name="GDP"
+        [marker]="marker"
+        columnSpacing="0.1"
+      >
+      </e-series>
+    </e-series-collection>
+  </ejs-chart>
+</div>
+
+<div
+  class="norecord-chart d-none"
+  *ngIf="
+    clientBalanceByInvoiceId?.categories?.length === 0 &&
+    clientBalanceByInvoiceId?.series?.length === 0
+  "
+>
+  <img src="assets/images/column-icon.svg" alt="Column Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

@@ -1,0 +1,319 @@
+<div class="content user-list">
+  <div class="sidenav-body-content" *ngIf="isDataAvailable$">
+    <div class="content-header">
+      <div class="content-header-input">
+        <button
+          class="action-button primary-button"
+          mat-button
+          #button
+          disableRipple
+          (click)="onAddClick()"
+          name="{{ gridActionsText.Create }}"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add User</span>
+        </button>
+        <mat-form-field appearance="fill" class="search-field">
+          <input
+            matInput
+            placeholder="Search"
+            autocomplete="off"
+            (keyup)="onSearch($event)"
+          />
+          <mat-icon>search</mat-icon>
+        </mat-form-field>
+      </div>
+      <div class="content-right-button">
+        <div class="sidenav-content">
+          <div class="alert-message" *ngIf="isViewPermission$ | async">
+            <mat-icon class="material-icons-outlined">error_outline</mat-icon>
+            {{ commonNotificationText.ViewOnlyAccessMessage }}
+          </div>
+          <ng-select
+            [(ngModel)]="defaultFilterStatus"
+            #type
+            (focus)="type.open()"
+            (valueChange)="type.close()"
+            panelClass="myPanelClass"
+            [disableOptionCentering]="true"
+            (change)="onFilterChange($event)"
+          >
+            <ng-option
+              *ngFor="let sf of statusFilter | useEnumValue"
+              [value]="sf.key"
+            >
+              {{ sf.value }}
+            </ng-option>
+          </ng-select>
+          <div class="toolbar">
+            <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu
+              #menu="matMenu"
+              class="action-menu more-menu"
+              xPosition="before"
+            >
+              <button
+                mat-menu-item
+                #button
+                (click)="export(exportType.Excel, false)"
+                disableRipple
+                name="{{ gridActionsText.Excel }}"
+              >
+                <mat-icon>border_all</mat-icon>Export to Excel
+              </button>
+              <button
+                mat-menu-item
+                #button
+                (click)="export(exportType.CSV, false)"
+                disableRipple
+                name="{{ gridActionsText.CSV }}"
+              >
+                <mat-icon fontSet="material-icons-outlined"
+                  >description</mat-icon
+                >Export to CSV
+              </button>
+              <button
+                mat-menu-item
+                #button
+                (click)="export(exportType.PDF, false)"
+                disableRipple
+                name="{{ gridActionsText.PDF }}"
+              >
+                <mat-icon fontSet="material-icons-outlined"
+                  >picture_as_pdf</mat-icon
+                >Export to PDF
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="content-body">
+      <div
+        class="mat-table-wrapper"
+        [ngClass]="[
+          totalSelectedRecords > 0 ? 'mat-table-wrapper-full' : '',
+          showPaginator && (totalRecord$ | async)! >= 10
+            ? 'mat-table-wrapper-pagination'
+            : ''
+        ]"
+      >
+        <table
+          mat-table
+          [dataSource]="userList"
+          matSort
+          (matSortChange)="sorting(sort.active, sort.direction)"
+          aria-describedby="User details table"
+        >
+          <ng-container matColumnDef="userCode">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-80">
+              <mat-checkbox
+                [(ngModel)]="isAllSelected"
+                (change)="selectAll($event)"
+                (click)="$event.stopPropagation()"
+              ></mat-checkbox>
+              ID
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <mat-checkbox
+                  [(ngModel)]="element.isSelected"
+                  (change)="onCheckBoxSelected($event)"
+                ></mat-checkbox>
+                <a
+                  class="hyperlink onelineclamp"
+                  (click)="onUserOverviewClick(element.universalId)"
+                  title="{{ element.userCode }}"
+                  [ngClass]="
+                    !element.isArchived &&
+                    (element.permissionId !== authorizedRole.Owner ||
+                      loggedInUserId === element.universalId)
+                      ? ''
+                      : 'link-disable'
+                  "
+                  >{{ element.userCode }}</a
+                >
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="fullName">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-150">
+              User
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <span class="onelineclamp" title="{{ element.fullName }}">{{
+                  element.fullName
+                }}</span>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="email">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <span class="onelineclamp" title="{{ element.email }}">{{
+                  element.email
+                }}</span>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="userType">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <span class="onelineclamp" title="{{ element.userType }}">{{
+                  element.userType
+                }}</span>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="billableRate">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-120">
+              Billable Rate (GBP)
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <span class="onelineclamp" title="{{ element.billableRate }}"
+                  >£ {{ element.billableRate | number : "1.2-2" }}</span
+                >
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="costRate">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-120">
+              Cost Rate (GBP)
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <span class="onelineclamp" title="{{ element.costRate }}"
+                  >£ {{ element.costRate | number : "1.2-2" }}</span
+                >
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-230">
+              Status
+            </th>
+            <td mat-cell *matCellDef="let data" class="status">
+              <div class="d-flex align-items-center justify-space-between">
+                <div>
+                  <div
+                    *ngIf="
+                      data.status === statusFilter['Resend Invitation'] ||
+                      data.status === statusFilter['Invite']
+                    "
+                  >
+                    <a
+                      class="onelineclamp hyperlink"
+                      title="{{ statusFilter[data.status] }}"
+                      (click)="onInviteClick(data)"
+                    >
+                      {{ statusFilter[data.status] }}
+                    </a>
+                  </div>
+                  <div
+                    *ngIf="
+                      data.status === statusFilter['Active'] ||
+                      data.status === statusFilter['Inactive']
+                    "
+                  >
+                    <span
+                      [ngClass]="{
+                        'status-active': data.status === statusFilter['Active'],
+                        'status-archived':
+                          data.status === statusFilter['Inactive']
+                      }"
+                    >
+                      {{ statusFilter[data.status] }}
+                    </span>
+                  </div>
+                </div>
+
+                <app-more-grid-actions
+                  [moduleId]="moduleId"
+                  [element]="data"
+                  [gridActions]="gridActions"
+                  (triggerActionType)="getActionType($event, data)"
+                ></app-more-grid-actions>
+              </div>
+            </td>
+          </ng-container>
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+            [ngClass]="[isRowHighlighted ? 'highlightRow' : '']"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td
+              class="mat-cell"
+              [ngClass]="'text-align-center'"
+              [attr.colspan]="displayedColumns.length"
+            >
+              <span
+                *ngIf="
+                  listParameters &&
+                  !(listParameters.search || listParameters.filter)
+                "
+                >{{ commonNotificationText.NoRecordsFound }}</span
+              >
+              <span
+                *ngIf="
+                  listParameters &&
+                  (listParameters.search || listParameters.filter)
+                "
+                >{{ commonNotificationText.NoRecordsFoundForFilter }}</span
+              >
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <app-dynamic-GIF
+    *ngIf="!(isDataAvailable$ | async)"
+    [moduleId]="moduleId"
+    [moduleHeaderText]="moduleHeaderText"
+  >
+  </app-dynamic-GIF>
+  <div
+    class="paginator-wrapper"
+    *ngIf="totalSelectedRecords <= 0 && (totalRecord$ | async)! > 0"
+  >
+    <app-custom-paginator
+      *ngIf="(totalRecord$ | async)! >= 10"
+      [length]="totalRecord$ | async"
+      [listParameters]="listParameters"
+      (pageChanged)="pageChanged($event)"
+      (pageSizeVal)="pageSizeVal($event)"
+      (togglePaginator)="togglePaginator($event)"
+    >
+    </app-custom-paginator>
+  </div>
+</div>
+<app-card-footer
+  *ngIf="totalSelectedRecords > 0"
+  [getModuleId]="moduleId"
+  [totalSelectedRecords]="totalSelectedRecords"
+  [gridActions]="gridActions"
+  (deleteClick)="onDeleteClick()"
+  (exportClick)="export($event, false)"
+  (copyClick)="copyClick()"
+  (cancelSelectionClick)="cancelSelectionClick()"
+  (printClick)="printClick()"
+  (archiveAndRestoreClick)="onArchiveClick($event)"
+  [ngClass]="
+    this.listParameters.filter === 1
+      ? 'archive-records'
+      : '' || this.listParameters.filter === 0
+      ? 'restore-records'
+      : ''
+  "
+></app-card-footer>

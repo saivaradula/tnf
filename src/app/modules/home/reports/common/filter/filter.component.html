@@ -1,0 +1,149 @@
+<div class="sidenav-body-content pt-5">
+  <div class="hr-bottom d-flex justify-space-between align-items-center pb-5">
+    <h2 class="font-size-20 text-primary fw-bold m-0">Filters</h2>
+    <button class="action-button" mat-button (click)="closeFilter()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="mat-dialog-wrapper">
+    <form class="mt-1">
+      <div>
+        <div class="form-field">
+          <p>Clients</p>
+          <ng-multiselect-dropdown
+            class="custom-multiselect"
+            [placeholder]="'--Select--'"
+            [settings]="dropdownSettings"
+            [data]="clientList"
+            [(ngModel)]="selectedClientItems"
+            [ngModelOptions]="{ standalone: true }"
+            [defaultOpen]="{ standalone: true }"
+            (onDeSelect)="onClientDeSelect($event)"
+            (onDeSelectAll)="onDeSelectAllClients()"
+            (onSelectAll)="onSelectAllClients($event)"
+          >
+          </ng-multiselect-dropdown>
+        </div>
+        <div class="form-field" *ngIf="moduleId === module.ReportInvoice">
+          <p>Status</p>
+          <ng-multiselect-dropdown
+            class="custom-multiselect"
+            [placeholder]="'--Select--'"
+            [settings]="dropdownSettings"
+            [data]="statusFilter"
+            [(ngModel)]="selectedStatusItems"
+            [ngModelOptions]="{ standalone: true }"
+            [defaultOpen]="{ standalone: true }"
+            (onDeSelect)="onStatusDeSelect($event)"
+            (onDeSelectAll)="onDeSelectAllStatus()"
+            (onSelectAll)="onSelectAllStatus($event)"
+          >
+          </ng-multiselect-dropdown>
+        </div>
+        <div class="form-field" *ngIf="moduleId !== module.ReportInvoice">
+          <p>Tasks</p>
+          <ng-multiselect-dropdown
+            class="custom-multiselect"
+            [placeholder]="'--Select--'"
+            [settings]="dropdownSettings"
+            [data]="taskList"
+            [(ngModel)]="selectedTaskItems"
+            [ngModelOptions]="{ standalone: true }"
+            (onDeSelect)="onTaskDeSelect($event)"
+            (onDeSelectAll)="onDeSelectAllTasks()"
+            (onSelectAll)="onSelectAllTasks($event)"
+          >
+          </ng-multiselect-dropdown>
+        </div>
+        <div class="form-field" *ngIf="moduleId !== module.ReportInvoice">
+          <p>Users</p>
+          <ng-multiselect-dropdown
+            class="custom-multiselect"
+            [placeholder]="'--Select--'"
+            [settings]="dropdownSettings"
+            [data]="userList"
+            [(ngModel)]="selectedUserItems"
+            [ngModelOptions]="{ standalone: true }"
+            (onDeSelect)="onUserDeSelect($event)"
+            (onDeSelectAll)="onDeSelectAllUsers()"
+            (onSelectAll)="onSelectAllUsers($event)"
+          >
+          </ng-multiselect-dropdown>
+        </div>
+        <div class="form-field" *ngIf="moduleId === module.ReportTime">
+          <p>Jobs</p>
+          <ng-multiselect-dropdown
+            class="custom-multiselect"
+            [placeholder]="'--Select--'"
+            [settings]="dropdownSettings"
+            [data]="jobList"
+            [(ngModel)]="selectedJobItems"
+            [ngModelOptions]="{ standalone: true }"
+            (onDeSelect)="onJobDeSelect($event)"
+            (onDeSelectAll)="onDeSelectAllJobs()"
+            (onSelectAll)="onSelectAllJobs($event)"
+          >
+          </ng-multiselect-dropdown>
+        </div>
+
+        <div class="form-field toggle-option" *ngIf="invoiceRateSource == 2">
+          <p>Billing Status</p>
+          <mat-radio-group [(ngModel)]="selectedBillingStatus" name="billingStatus">
+            <div class="d-flex align-center gap-15">
+              <mat-radio-button
+                [value]="1"
+                class="example-radio-button"
+              >
+                Billed
+              </mat-radio-button>
+              <mat-radio-button
+                [value]="2"
+                class="example-radio-button"
+              >
+               UnBilled
+              </mat-radio-button>
+            </div>
+          </mat-radio-group>
+        </div>
+        
+        <div class="form-field" *ngIf="moduleId === module.ReportExpense">
+          <p>Expense Type</p>
+          <ng-multiselect-dropdown
+            class="custom-multiselect"
+            [placeholder]="'--Select--'"
+            [settings]="dropdownSettings"
+            [data]="expenseTypeList"
+            [(ngModel)]="selectedExpenseTypeItems"
+            [ngModelOptions]="{ standalone: true }"
+            (onDeSelect)="onExpenseTypeDeSelect($event)"
+            (onDeSelectAll)="onDeSelectAllExpenseTypes()"
+            (onSelectAll)="onSelectAllExpenseTypes($event)"
+          >
+          </ng-multiselect-dropdown>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div
+    class="contact-button d-flex justify-space-between align-items-center mt-1"
+  >
+    <div>
+      <button
+        class="action-button primary-button mr-1"
+        mat-button
+        disableRipple
+        (click)="saveFilter()"
+      >
+        <span>Save Filter</span>
+      </button>
+      <button
+        class="action-button secondary-button"
+        mat-button
+        disableRipple
+        (click)="clearFilter()"
+      >
+        <span>Clear Filter</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+@import "./variables";
+::ng-deep .mat-step-header[aria-labelledby="dnl"] .mat-step-icon {
+  background-color: $success;
+}
+
+::ng-deep .mat-step-header[aria-labelledby="upl"] .mat-step-icon {
+  background-color: $success;
+}
+
+::ng-deep .mat-step-header[aria-labelledby="imp"] .mat-step-icon {
+  background-color: $success;
+}

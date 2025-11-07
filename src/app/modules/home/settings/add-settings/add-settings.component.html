@@ -1,0 +1,29 @@
+<div class="wrapper">
+  <app-aside class="aside" (trigger)="menuToggle()">
+    <div
+      class="menu-item"
+      routerLinkActive="active"
+      *ngFor="let subMenu of subMenus$ | async"
+    >
+      <div class="d-flex justify-space-between">
+        <a class="menu-link" routerLink="{{ subMenu.url }}">
+          <div class="d-flex align-items-center">
+            <mat-icon
+              fontSet="material-icons-outlined"
+              [ngClass]="
+                subMenu.ordinal === modules.Export ? 'export-icon' : ''
+              "
+              title="{{ subMenu.name }}"
+              >{{ subMenu.iconName }}</mat-icon
+            >
+            <span>{{ subMenu.name }}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </app-aside>
+  <div class="container">
+    <router-outlet></router-outlet>
+    <app-custom-notifications></app-custom-notifications>
+  </div>
+</div>

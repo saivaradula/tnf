@@ -1,0 +1,111 @@
+@import "variables";
+@import "mixins";
+
+.file-upload-button {
+  overflow: hidden;
+  position: relative;
+  font-family: $fontFamily;
+  input[type="file"] {
+    font-size: 100px;
+    left: 0;
+    opacity: 0;
+    position: absolute;
+    top: 0;
+  }
+
+  .sysInput {
+    border: 0px none !important;
+    outline: none !important;
+
+    .mat-form-field-flex {
+      box-shadow: none !important;
+    }
+  }
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+::ng-deep .mat-horizontal-stepper-header {
+  pointer-events: none !important;
+}
+
+.import-title {
+  @include font-style($fontFamily, $gray-100, 16px, 600, 18px);
+  margin: 15px 0;
+  display: inline-block;
+}
+
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: #af5050;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 13px;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-container {
+  display: inline-block;
+  position: relative;
+}
+
+.mat-button.mat-button-disabled.mat-button-disabled {
+  color: rgb(0 0 0 / 0%);
+}
+
+.mat-table-wrapper {
+  max-height: 400px;
+  height: auto;
+}
+
+.list-detail {
+  margin-top: 20px;
+  width: 860px;
+
+  p {
+    border-bottom: 1px solid $gray-400;
+    padding-bottom: 12px;
+    font-weight: 600;
+  }
+}
+
+.button-icon {
+  line-height: 19px;
+}
+
+.varify-data {
+  padding: 20px 5px 0;
+}
+
+.job-detail-card {
+  .job-wrapper {
+    .job-card {
+      box-shadow: none;
+    }
+  }
+}
+
+.sidenav-body-content {
+  .mat-table {
+    .mat-row {
+      .mat-cell {
+        padding: 8px 12px;
+      }
+    }
+  }
+}
+
+.onelineclamp {
+  max-width: 100px;
+  min-width: 100%;
+}

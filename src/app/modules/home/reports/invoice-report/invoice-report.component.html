@@ -1,0 +1,318 @@
+<div class="sidenav-body-content live-page">
+  <div class="content-header">
+    <div class="content-header-input">
+      <mat-form-field appearance="fill" class="search-field">
+        <input
+          matInput
+          placeholder="Search"
+          autocomplete="off"
+          (keyup)="onSearch($event)"
+        />
+        <mat-icon>search</mat-icon>
+      </mat-form-field>
+    </div>
+    <div class="content-right-button">
+      <div class="sidenav-content">
+        <a
+          class="hyperlink d-flex align-items-center pl-10"
+          href="javascript:void(0)"
+          (click)="filterDetailShowHide()"
+        >
+          <span *ngIf="!this.isFilterDetailShow">Show Filter Details</span>
+          <span *ngIf="this.isFilterDetailShow">Hide Filter Details</span>
+        </a>
+        <button
+          class="action-button secondary-button no-border text-gray fw-normal pl-1 pr-1"
+          mat-dialog-close
+          disableRipple
+          type="button"
+          mat-button
+          disableRipple
+          (click)="sideNav.toggle()"
+        >
+          <mat-icon fontSet="material-icons-outlined" class="text-gray"
+            >filter_list</mat-icon
+          >
+          Filters
+        </button>
+        <ng-select
+          class="w-120 month-filter"
+          [disableOptionCentering]="true"
+          #month
+          [(ngModel)]="filterSelectionId"
+          (focus)="month.open()"
+          (valueChange)="month.close()"
+          (change)="onSelectionChange($event)"
+        >
+          <ng-option *ngFor="let filter of filterTypes" [value]="filter.id">
+            {{ filter.name }}</ng-option
+          >
+        </ng-select>
+        <form [formGroup]="calendarForm" *ngIf="showCalendar">
+          <div class="d-flex align-center">
+            <mat-form-field>
+              <mat-date-range-input [rangePicker]="picker">
+                <input
+                  matStartDate
+                  matInput
+                  [value]="startDate.value"
+                  formControlName="start"
+                  #start
+                  readonly
+                />
+                <input
+                  matEndDate
+                  matInput
+                  [value]="endDate.value"
+                  formControlName="end"
+                  #end
+                  readonly
+                  (dateChange)="dateRangeChange(start.value, end.value)"
+                />
+              </mat-date-range-input>
+              <mat-datepicker-toggle
+                matPrefix
+                [for]="picker"
+              ></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+              <div class="mar-daterange-arrow">
+                <button (click)="lessWeek()" type="button" disableRipple>
+                  <mat-icon>keyboard_arrow_left</mat-icon>
+                </button>
+                <button (click)="addWeek()" type="button" disableRipple>
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </div>
+            </mat-form-field>
+          </div>
+        </form>
+        <div class="toolbar">
+          <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu
+            #menu="matMenu"
+            class="action-menu more-menu"
+            xPosition="before"
+          >
+            <button
+              mat-menu-item
+              (click)="export(exportType.Excel, false)"
+              disableRipple
+            >
+              <mat-icon>border_all</mat-icon>Export to Excel
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.CSV, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined">description</mat-icon
+              >Export to CSV
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.PDF, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined"
+                >picture_as_pdf</mat-icon
+              >Export to PDF
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="job-detail-card" *ngIf="this.isFilterDetailShow">
+    <div class="job-wrapper">
+      <div class="job-card">
+        <h4>Selected Filter Values</h4>
+        <div class="report-box d-flex justify-space-between wp-100">
+          <div class="report-detail">
+            <p class="font-size-14 text-primary fw-bold mb-5">
+              Clients : {{ this.filterData?.selectedClientItems?.length ?? 0 }}
+            </p>
+            <p class="font-size-14 text-gray mb-0">
+              {{ selectedClientName?.join(", ") }}
+            </p>
+          </div>
+          <div class="report-detail bdr-none">
+            <p class="font-size-14 text-primary fw-bold mb-5">
+              Status : {{ this.filterData?.selectedStatusItems?.length ?? 0 }}
+            </p>
+            <p class="font-size-14 text-gray mb-0">
+              {{ selectedStatusName?.join(", ") }}
+            </p>
+          </div>
+          <div class="report-detail bdr-none"></div>
+          <div class="report-detail bdr-none"></div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-10 mt-5">
+          <div
+            class="font-size-14 text-primary pr-10 cursor-pointer"
+            (click)="sideNav.open()"
+          >
+            Modify Results
+          </div>
+          <div
+            class="font-size-14 text-red cursor-pointer"
+            (click)="clearAllFilter()"
+          >
+            Clear All Filters
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="content-body">
+    <div
+      class="mat-table-wrapper job-list-table mt-1"
+      [ngClass]="[
+        showPaginator && totalRecord >= 10 ? 'mat-table-wrapper-pagination' : ''
+      ]"
+    >
+      <table
+        mat-table
+        [dataSource]="invoiceReportList"
+        matSort
+        (matSortChange)="sorting(sort.active, sort.direction)"
+        aria-describedby="Invoice Report Table"
+      >
+        <ng-container matColumnDef="id">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-80">
+            <mat-checkbox
+              [(ngModel)]="isAllSelected"
+              (change)="selectAll($event)"
+              (click)="$event.stopPropagation()"
+            ></mat-checkbox
+            >ID
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center">
+              <mat-checkbox
+                [(ngModel)]="element.isSelected"
+                (change)="onCheckBoxSelected(element, $event)"
+              ></mat-checkbox>
+              <span class="onelineclamp" title="{{ element.invoiceNo }}">{{
+                element.invoiceNo
+              }}</span>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="client">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>Client</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex">
+              <span class="onelineclamp" title="{{ element.clientName }}">
+                {{ element.clientName }}</span
+              >
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="createdDate">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="white-space-nowrap">{{
+              element.createdDate | date : "dd-MMM-yyyy"
+            }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span
+              [ngClass]="{
+                'stext-gray-300': element.status === 0,
+                'text-blue-400': element.status === 1,
+                'text-danger-100': element.status === 2,
+                'text-yellow-100': element.status === 3,
+                'text-success': element.status === 4
+              }"
+              >{{ statusFilter[element.status] }}</span
+            >
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lastPaidOn">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            Last Paid On
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="white-space-nowrap">{{
+              element.lastPaidOn | date : "dd-MMM-yyyy"
+            }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="totalInvoiceAmount">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-120">
+            Invoiced (GBP)
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="white-space-nowrap"
+              >£ {{ element.totalInvoiceAmount | number : "1.2-2" }}</span
+            >
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="totalPaidAmount">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-120">
+            Paid (GBP)
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="white-space-nowrap"
+              >£ {{ element.totalPaidAmount | number : "1.2-2" }}</span
+            >
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="totalDueAmount">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef class="w-120">
+            Balance (GBP)
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="white-space-nowrap"
+              >£ {{ element.totalDueAmount | number : "1.2-2" }}</span
+            >
+          </td>
+        </ng-container>
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns; sticky: true"
+        ></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td
+            class="mat-cell"
+            [ngClass]="'text-align-center'"
+            [attr.colspan]="displayedColumns.length"
+          >
+            <span>{{ commonNotificationText.NoRecordsFound }}</span>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="totalRecord > 0" class="paginator-wrapper">
+  <app-custom-paginator
+    *ngIf="totalRecord >= 10"
+    [length]="totalRecord"
+    [listParameters]="listParameters"
+    (pageChanged)="pageChanged($event)"
+    (pageSizeVal)="pageSizeVal($event)"
+    (togglePaginator)="togglePaginator($event)"
+  >
+  </app-custom-paginator>
+</div>
+
+<mat-drawer-container class="sidenav-container" autosize>
+  <mat-drawer #sideNav class="sidenav-drawer" position="end">
+    <app-filter
+      [moduleId]="module.ReportInvoice"
+      [triggerClearAllFilter]="triggerClearAllFilter"
+      (triggerCloseFilter)="sideNav.close()"
+      (appliedFilter)="filterApply($event); sideNav.close()"
+    ></app-filter>
+  </mat-drawer>
+</mat-drawer-container>

@@ -1,0 +1,70 @@
+<div class="d-flex align-items-center justify-space-between hr-bottom pb-1">
+  <p class="font-size-16 text-gray mb-0">Revenue Flow</p>
+  <ng-select
+    class="w-120 month-filter"
+    [disableOptionCentering]="true"
+    #month
+    [(ngModel)]="filterSelectionId"
+    (focus)="month.open()"
+    (valueChange)="month.close()"
+    (change)="onSelectionChange($event)"
+  >
+    <ng-option *ngFor="let filter of filterTypes" [value]="filter.id">
+      {{ filter.name }}</ng-option
+    >
+  </ng-select>
+</div>
+<div
+  id="chart"
+  class="d-none"
+  *ngIf="
+    chartOptions &&
+    revenueFlowData?.categories?.length !== 0 &&
+    revenueFlowData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [yaxis]="chartOptions.yaxis!"
+    [xaxis]="chartOptions.xaxis!"
+    [fill]="chartOptions.fill!"
+    [title]="chartOptions.title!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div class="cust-height mt-1">
+  <ejs-chart
+    allowResizing="true"
+    id="revenue-flow"
+    [primaryXAxis]="primaryXAxis"
+    [primaryYAxis]="primaryYAxis"
+    [title]="title"
+    [tooltip]="tooltip"
+  >
+    <e-series-collection>
+      <e-series
+        fill="#B9DD94"
+        columnWidth="0.4"
+        [dataSource]="chartData"
+        type="Column"
+        xName="country"
+        yName="gold"
+      ></e-series>
+    </e-series-collection>
+  </ejs-chart>
+</div>
+
+<div
+  class="norecord-chart d-none"
+  *ngIf="
+    revenueFlowData?.categories?.length === 0 &&
+    revenueFlowData?.series?.length === 0
+  "
+>
+  <img src="assets/images/column-icon.svg" alt="Column Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

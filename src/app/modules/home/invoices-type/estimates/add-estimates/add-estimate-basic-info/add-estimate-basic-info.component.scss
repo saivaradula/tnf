@@ -1,0 +1,115 @@
+@import "variables";
+
+.address {
+  p {
+    margin-bottom: 3px;
+  }
+
+  &.last {
+    padding-bottom: 0;
+  }
+}
+
+.upload-logo {
+  width: auto;
+  height: 100px;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.inner-total {
+  p {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+}
+
+.all-taxes {
+  border-top: 1px solid $gray-300;
+  border-bottom: 1px solid $gray-300;
+  padding: 10px 0;
+
+  div {
+    border-left: 1px solid $gray-300;
+  }
+
+  p {
+    font-weight: 400;
+    color: $gray-300;
+    padding-left: 10px;
+  }
+}
+
+.offer {
+  border-top: 1px solid $gray-300;
+  button {
+    line-height: normal;
+  }
+}
+
+.discount,
+.add-cost {
+  padding: 10px 0 0;
+}
+
+.payment-types {
+  gap: 30px;
+
+  &-first {
+    padding-right: 30px;
+    border-right: 1px solid $primary;
+  }
+}
+
+.success-icon {
+  font-size: 10px;
+  width: 10px;
+  height: 10px;
+  line-height: 10px;
+}
+
+.border-box-white {
+  background-color: $white;
+  padding: 20px;
+  border-radius: 12px;
+
+  .upload-logo {
+    height: 30px;
+    margin-bottom: 0;
+    border-radius: 50%;
+  }
+}
+
+.basicinfo-tab-content {
+  position: relative;
+
+  .action-menu {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 9;
+  }
+}
+
+.add-cost-text {
+  white-space: nowrap;
+}
+
+.show-tax-button {
+  line-height: normal;
+}
+
+.mat-table {
+  .mat-header-row {
+    .mat-header-cell {
+      padding: 5px 10px;
+    }
+  }
+  .mat-row {
+    &:hover {
+      box-shadow: none;
+    }
+  }
+}

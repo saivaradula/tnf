@@ -1,0 +1,65 @@
+@import "variables";
+
+:host {
+  flex: 1;
+}
+
+.mat-table-wrapper {
+  height: calc(100vh - 111px);
+  overflow: scroll;
+
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+
+  &:hover {
+    &::-webkit-scrollbar-thumb {
+      background-color: $gray-700;
+    }
+  }
+}
+
+.side-list {
+  &-icon {
+    display: flex;
+    align-self: center;
+
+    .mat-icon {
+      color: $gray-100;
+    }
+  }
+
+  &-wrapper {
+    padding: 10px;
+    height: calc(100% - 20px);
+    .side-list-icon {
+      .mat-icon {
+        font-size: 21px;
+      }
+    }
+    .side-list-search {
+      padding: 0 10px;
+      .mat-icon {
+        font-size: 21px;
+      }
+    }
+  }
+
+  &-header {
+    padding: 0 10px;
+    margin-bottom: 5px;
+    .search {
+      margin-right: 8px;
+      display: inline-block;
+    }
+  }
+}
+
+.side-list-header-text {
+  width: 120px;
+  font-weight: 600;
+}
+
+.side-list-actions-wrapper {
+  flex: 1;
+}

@@ -1,0 +1,52 @@
+<div
+  class="d-flex align-items-center grid-actions"
+  [ngClass]="
+    moduleId !== modules.Expenses
+      ? selectedRowIndex === 3
+        ? 'show-button'
+        : ''
+      : ''
+  "
+>
+  <ng-container *ngFor="let item of actions; let permissionsIndex = index">
+    <button
+      *ngIf="moduleId !== modules.Expenses ? permissionsIndex < 3 : true"
+      (click)="actionClick(item.actionType)"
+      mat-button
+      disableRipple
+      title="{{ item.name }}"
+      [disabled]="item.isDisabled"
+    >
+      <mat-icon fontSet="material-icons-outlined">{{ item.icon }}</mat-icon>
+    </button>
+    <button
+      mat-button
+      (click)="$event.stopPropagation()"
+      (menuClosed)="allowCloseOnClickOut()"
+      (click)="onButtonClick(permissionsIndex)"
+      [matMenuTriggerFor]="menu"
+      disableRipple
+    >
+      <mat-icon
+        *ngIf="moduleId !== modules.Expenses ? permissionsIndex === 3 : false"
+        >more_vert</mat-icon
+      >
+    </button>
+  </ng-container>
+  <mat-menu #menu="matMenu" xPosition="before" class="more-button-menu">
+    <ng-container *ngFor="let item of actions; let permissionsIndex = index">
+      <div *ngIf="moduleId !== modules.Expenses ? permissionsIndex > 2 : false">
+        <button
+          mat-menu-item
+          disableRipple
+          title="{{ item.name }}"
+          (click)="actionClick(item.actionType)"
+          [disabled]="item.isDisabled"
+        >
+          <mat-icon fontSet="material-icons-outlined">{{ item.icon }}</mat-icon>
+          <span>{{ item.name }} </span>
+        </button>
+      </div>
+    </ng-container>
+  </mat-menu>
+</div>

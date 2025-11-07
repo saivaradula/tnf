@@ -1,0 +1,32 @@
+<div *ngIf="chartData?.length">
+  <ejs-accumulationchart
+    id="estimate-status"
+    class="fees-dash-height"
+    align="center"
+    [legendSettings]="legendSettings"
+    [tooltip]="tooltip"
+    selectionMode="Point"
+    (load)="load($event)"
+    [enableBorderOnMouseMove]="false"
+  >
+    <e-accumulation-series-collection>
+      <e-accumulation-series
+        name="Revenue"
+        [palettes]="palette"
+        [dataSource]="chartData"
+        xName="x"
+        [startAngle]="startAngle"
+        yName="y"
+        [radius]="radius"
+        [innerRadius]="innerRadius"
+        [dataLabel]="dataLabel"
+      >
+      </e-accumulation-series>
+    </e-accumulation-series-collection>
+  </ejs-accumulationchart>
+</div>
+
+<div class="norecord-chart" *ngIf="!chartData?.length">
+  <img src="assets/images/pia-icon.svg" alt="Pie Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

@@ -1,0 +1,39 @@
+@import "variables";
+
+.client-name {
+  button {
+    line-height: 28px;
+  }
+}
+
+.mat-table-wrapper {
+  .mat-table {
+    table-layout: inherit;
+  }
+  height: calc(100vh - 130px);
+  &-pagination {
+    height: calc(100vh - 198px);
+  }
+  &-full {
+    height: calc(100vh - 256px);
+  }
+  &-import {
+    height: calc(100vh - 415px);
+  }
+}
+
+.onelineclamp {
+  max-width: 100px;
+  min-width: 100%;
+  width: auto;
+  &.email-clamp {
+    max-width: inherit;
+    min-width: auto;
+    width: 200px;
+  }
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}

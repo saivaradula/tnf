@@ -1,0 +1,10 @@
+.action-wrapper {
+  width: calc(100% - 100px);
+}
+.mat-table {
+  .mat-row {
+    &:hover {
+      box-shadow: none;
+    }
+  }
+}

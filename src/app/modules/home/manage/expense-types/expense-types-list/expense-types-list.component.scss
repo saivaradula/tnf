@@ -1,0 +1,16 @@
+@import "variables";
+
+.mat-table-wrapper {
+  height: calc(100vh - 130px);
+  &-pagination {
+    height: calc(100vh - 198px);
+  }
+  &-full {
+    height: calc(100vh - 256px);
+  }
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}

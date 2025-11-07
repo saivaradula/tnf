@@ -1,0 +1,134 @@
+<form [formGroup]="paymentDueTermForm">
+  <div class="sidenav-body">
+    <div class="sidenav-body-content">
+      <div class="back-button-wrapper mb-1">
+        <button
+          class="back-button"
+          mat-button
+          disableRipple
+          (click)="backToInvoiceSettings()"
+        >
+          <mat-icon fontSet="material-icons-outlined"
+            >arrow_circle_left</mat-icon
+          ><span class="hyperlink">Back to Invoice Settings</span>
+        </button>
+      </div>
+      <div class="form-field">
+        <p>New Payment Due Term</p>
+      </div>
+      <div class="start">
+        <div class="form-field">
+          <p>Due Term Name &nbsp;<span class="text-red">*</span></p>
+          <mat-form-field
+            appearance="fill"
+            [ngClass]="{
+              'is-invalid': isFormSubmitted && getFormControls.name.errors
+            }"
+          >
+            <input
+              cdkFocusInitial
+              matInput
+              autocomplete="off"
+              formControlName="name"
+              required
+              maxlength="500"
+            />
+          </mat-form-field>
+        </div>
+        <div class="form-field radiogroup">
+          <div class="side-info">
+            <mat-radio-button
+              value="0"
+              (change)="getDueValue($event)"
+              [checked]="true"
+              disableRipple
+              >Due in fixed number of days
+            </mat-radio-button>
+            <mat-form-field appearance="fill" class="w-100">
+              <input
+                cdkFocusInitial
+                matInput
+                autocomplete="off"
+                required
+                oninput="this.value = this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');"
+                maxlength="500"
+                formControlName="dueDays"
+              />
+            </mat-form-field>
+            <p class="side-info-text">Days</p>
+          </div>
+        </div>
+        <div class="form-field radiogroup">
+          <div class="side-info">
+            <mat-radio-button value="1" (change)="getDueValue($event)"
+              >Due by certain day of month
+            </mat-radio-button>
+            <ng-select
+              class="w-100"
+              formControlName="dueMonthDay"
+              panelClass="myPanelClass"
+              [disableOptionCentering]="true"
+            >
+              <ng-option value="1">First</ng-option>
+              <ng-option value="2">Last</ng-option>
+              <ng-option value="3">2nd</ng-option>
+              <ng-option value="4">3rd</ng-option>
+              <ng-option value="5">4th</ng-option>
+              <ng-option value="5">5th</ng-option>
+              <ng-option value="6">6th</ng-option>
+              <ng-option value="7">7th</ng-option>
+              <ng-option value="8">8th</ng-option>
+              <ng-option value="9">9th</ng-option>
+              <ng-option value="10">10th</ng-option>
+              <ng-option value="11">11th</ng-option>
+              <ng-option value="12">12th</ng-option>
+              <ng-option value="13">13th</ng-option>
+              <ng-option value="14">14th</ng-option>
+              <ng-option value="15">15th</ng-option>
+              <ng-option value="16">16th</ng-option>
+              <ng-option value="17">17th</ng-option>
+              <ng-option value="18">18th</ng-option>
+              <ng-option value="19">19th</ng-option>
+              <ng-option value="20">20th</ng-option>
+              <ng-option value="21">21th</ng-option>
+              <ng-option value="22">22th</ng-option>
+              <ng-option value="23">23th</ng-option>
+              <ng-option value="24">24th</ng-option>
+              <ng-option value="25">25th</ng-option>
+              <ng-option value="26">26th</ng-option>
+              <ng-option value="27">27th</ng-option>
+              <ng-option value="28">28th</ng-option>
+              <ng-option value="29">29th</ng-option>
+              <ng-option value="30">30th</ng-option>
+            </ng-select>
+            <p class="side-info-text">Day Of The Month</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="action-wrapper" *ngIf="paymentDueTermForm.dirty">
+      <div class="sidenav-body-content">
+        <button
+          class="action-button primary-button mr-1"
+          type="button"
+          mat-button
+          (click)="onSubmit()"
+          disableRipple
+        >
+          Save
+        </button>
+
+        <button
+          class="action-button secondary-button"
+          (click)="onCancel()"
+          type="button"
+          mat-button
+          disableRipple
+        >
+          Cancel Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+<app-custom-notifications></app-custom-notifications>

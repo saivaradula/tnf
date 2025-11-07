@@ -1,0 +1,51 @@
+.form-field {
+  justify-content: flex-start !important;
+  &.horizontal-radio-button {
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    mat-radio-button {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+  &.add-field {
+    div {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+  }
+}
+
+.highlight-wrapper {
+  line-height: normal;
+}
+
+.setting-details {
+  width: 295px;
+  .mat-form-field {
+    width: 138px !important;
+  }
+}
+
+.action-wrapper {
+  width: calc(100% - 100px);
+}
+
+.grop-detail {
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    line-height: normal;
+  }
+  p {
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 5px;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}

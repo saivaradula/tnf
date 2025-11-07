@@ -1,0 +1,27 @@
+@import "variables";
+
+:host {
+  flex: 1;
+}
+
+.card {
+  &-text {
+    h2 {
+      margin-bottom: 5px;
+      font-weight: 400;
+      font-size: 14px;
+    }
+  }
+}
+
+.sidenav-body {
+  button.border-button,
+  button.primary-button {
+    width: 135px;
+    margin: 5px;
+  }
+}
+
+mat-checkbox {
+  padding: 0;
+}

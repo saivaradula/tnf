@@ -1,0 +1,31 @@
+@import "variables";
+.mat-table-wrapper {
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+  overflow-x: hidden;
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+  }
+}
+
+.form-field {
+  .attachFile {
+    max-width: 500px;
+  }
+}
+.note-table {
+  max-width: 542px;
+  .close {
+    padding: 5px 5px 0;
+  }
+}
+
+.is-readonly {
+  div {
+    pointer-events: none;
+  }
+}

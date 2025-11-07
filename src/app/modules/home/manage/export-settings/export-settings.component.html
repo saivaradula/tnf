@@ -1,0 +1,134 @@
+<div class="sidenav-body form wp-100" [ngClass]="isDirty ? 'mb-4' : ''">
+  <div class="sidenav-body-content export-setting">
+    <div class="import-head d-flex align-items-center justify-space-between">
+      <p class="m-0">Export Data</p>
+    </div>
+    <div class="hr"></div>
+
+    <p class="fw-bold font-size-16 mt-1">Select Date Range</p>
+    <div class="content-header p-0">
+      <div class="d-flex align-item-center">
+        <ng-select
+          class="w-120 mr-10"
+          #dateFilter
+          (focus)="dateFilter.open()"
+          (valueChange)="dateFilter.close()"
+          [(ngModel)]="filter"
+          panelClass="myPanelClass"
+          [disableOptionCentering]="true"
+          (change)="onSelectionChange($event)"
+          appearance="fill"
+        >
+          <ng-option [value]="0">All</ng-option>
+          <ng-option *ngFor="let filter of filterTypes" [value]="filter.id">
+            {{ filter.name }}
+          </ng-option>
+        </ng-select>
+        <form [formGroup]="calendarForm" *ngIf="showCalendar">
+          <div class="d-flex align-center">
+            <mat-form-field>
+              <mat-date-range-input [rangePicker]="picker">
+                <input
+                  matStartDate
+                  matInput
+                  [value]="startDate.value"
+                  formControlName="start"
+                  #start
+                  readonly
+                />
+                <input
+                  matEndDate
+                  matInput
+                  [value]="endDate.value"
+                  formControlName="end"
+                  #end
+                  readonly
+                  (dateChange)="dateRangeChange(start.value, end.value)"
+                />
+              </mat-date-range-input>
+              <mat-datepicker-toggle
+                matPrefix
+                [for]="picker"
+              ></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+              <div class="mar-daterange-arrow">
+                <button (click)="lessWeek()" type="button" disableRipple>
+                  <mat-icon>keyboard_arrow_left</mat-icon>
+                </button>
+                <button (click)="addWeek()" type="button" disableRipple>
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </div>
+            </mat-form-field>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="mt-2">
+      <p class="import-title">Select Category</p>
+      <div class="import-wrapper">
+        <ng-container *ngFor="let display of displayModule">
+          <div
+            class="import-card"
+            [ngClass]="display.isSelected ? 'active' : ''"
+          >
+            <mat-checkbox
+              [checked]="display.isSelected"
+              (change)="selectModule(display)"
+            ></mat-checkbox>
+            <div class="import-body d-flex align-items-center">
+              <div class="import-img">
+                <mat-icon>{{ display.icon }}</mat-icon>
+              </div>
+              <div class="import-text">
+                <h2>{{ display.name | titlecase }}</h2>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <div class="mt-1 mb-2">
+      <p class="fw-bold font-size-16 pb-10">Download as</p>
+      <div class="d-flex align-items-center">
+        <button
+          *ngFor="let exportFormat of exportFormatList"
+          class="button-icon"
+          type="button"
+          (click)="exportFormatSelect(exportFormat.type)"
+          [ngClass]="exportFormat.isSelected ? 'selectedFile' : ''"
+          mat-button
+          disableRipple
+        >
+          <mat-icon>{{ exportFormat.icon }}</mat-icon>
+          <p>{{ exportFormat.name }}</p>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-custom-notifications></app-custom-notifications>
+<div class="action-wrapper" *ngIf="isDirty">
+  <div class="sidenav-body-content">
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="exportData(false)"
+    >
+      Export
+    </button>
+
+    <button
+      class="action-button secondary-button"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onCancel()"
+    >
+      Cancel Changes
+    </button>
+  </div>
+</div>

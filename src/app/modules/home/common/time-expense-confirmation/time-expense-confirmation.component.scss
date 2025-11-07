@@ -1,0 +1,37 @@
+.time-week-button {
+  display: flex;
+  justify-content: end;
+  margin-bottom: 24px;
+  margin-top: 20px;
+  .toolbar {
+    button {
+      margin-top: 0;
+    }
+  }
+}
+
+.sidenav-side {
+  width: 500px;
+}
+
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: #ffffff;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 13px;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-container {
+  display: inline-block;
+  position: relative;
+}

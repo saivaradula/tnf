@@ -1,0 +1,58 @@
+[
+    {
+      "id": "#6d41a1",
+      "color50": "#6d41a1",
+      "color100": "#462a68",
+      "color200": "#f7f1ff",
+      "color300": "#eedfff"
+    },
+    {
+      "id": "#6661b8",
+      "color50": "#6661b8",
+      "color100": "#4b4692",
+      "color200": "#f1f0ff",
+      "color300": "#e4e2ff"
+    },
+    {
+      "id": "#4461d7",
+      "color50": "#4461d7",
+      "color100": "#22306b",
+      "color200": "#f5f7fa",
+      "color300": "#edf1ff"
+    },
+    {
+      "id": "#a0144f",
+      "color50": "#a0144f",
+      "color100": "#660d33",
+      "color200": "#fff2f8",
+      "color300": "#ffdfee"
+    },
+    {
+      "id": "#045b62",
+      "color50": "#045b62 ",
+      "color100": "#02393e",
+      "color200": "#f0feff",
+      "color300": "#d3fcff"
+    },
+    { 
+      "id": "#14539a",
+      "color50": "#14539a",
+      "color100": "#0d3562",
+      "color200": "#f1f8ff",
+      "color300": "#dcedff"
+    },
+    { 
+      "id": "#a76f05",
+      "color50": "#a76f05",
+      "color100": "#754d01",
+      "color200": "#fffaf1",
+      "color300": "#ffefd1"
+    },
+    { 
+      "id": "#000000",
+      "color50": "#191919",
+      "color100": "#000000",
+      "color200": "#f2f2f2",
+      "color300": "#e0e0e0"
+    }
+  ] 

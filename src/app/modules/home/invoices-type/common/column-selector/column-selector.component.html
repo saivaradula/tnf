@@ -1,0 +1,66 @@
+<div #tooltip class="tooltip" (click)="showColumn = true">
+  <button
+    type="button"
+    mat-button
+    disableRipple
+    class="column-toggle-icon"
+    (click)="toggleList()"
+  >
+    <svg
+      width="25"
+      height="19"
+      viewBox="0 0 25 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M15.0316 19.0004H1.76842C1.28211 19.0004 0.865643 18.8305 0.519033 18.4908C0.172422 18.1511 -0.000587972 17.7431 1.50121e-06 17.2671V5.13373C1.50121e-06 4.65706 0.173307 4.24886 0.519917 3.90913C0.866528 3.56939 1.2827 3.39981 1.76842 3.40039H15.0316C15.5179 3.40039 15.9344 3.57026 16.281 3.90999C16.6276 4.24973 16.8006 4.65764 16.8 5.13373V17.2671C16.8 17.7437 16.6267 18.1519 16.2801 18.4917C15.9335 18.8314 15.5173 19.001 15.0316 19.0004ZM1.76842 7.73372H15.0316V5.13373H1.76842V7.73372ZM4.42105 9.46706H1.76842V17.2671H4.42105V9.46706ZM12.3789 9.46706V17.2671H15.0316V9.46706H12.3789ZM10.6105 9.46706H6.18947V17.2671H10.6105V9.46706Z"
+        fill="#6661B8"
+      />
+      <path
+        d="M20.4714 7V7.1H20.5714H21.4286H21.5286V7V4.52857H24H24.1V4.42857V3.57143V3.47143H24H21.5286V1V0.9H21.4286H20.5714H20.4714V1V3.47143H18H17.9V3.57143V4.42857V4.52857H18H20.4714V7Z"
+        fill="#6661B8"
+        stroke="#6661B8"
+        stroke-width="0.2"
+      />
+    </svg>
+  </button>
+  <div class="column-selector" [style.display]="showColumn ? 'block' : 'none'">
+    <div
+      class="column-selector-header d-flex align-items-center justify-space-between gap-10"
+    >
+      <mat-checkbox
+        [(ngModel)]="isAllColumnSelected"
+        name="list_name"
+        value="m1"
+        (change)="checkUncheckAll()"
+        ><span class="select-all white-space-nowrap"
+          >Select All</span
+        ></mat-checkbox
+      >
+      <div class="grid-actions">
+        <button type="button" mat-button disableRipple (click)="onEditClick()">
+          <mat-icon fontSet="material-icons-outlined">edit</mat-icon>
+        </button>
+      </div>
+    </div>
+    <div class="column-list">
+      <div class="column-container" *ngFor="let item of dynamicColumnList">
+        <mat-checkbox
+          [(ngModel)]="item.isSelected"
+          [ngModelOptions]="{ standalone: true }"
+          name="list_name"
+          value="{{ item.settingTypeId }}"
+          (change)="isCheckboxSelected(item)"
+          [disabled]="
+            item.settingTypeId == settingType.Description ||
+            item.settingTypeId == settingType.Price ||
+            item.settingTypeId == settingType.Amount
+          "
+        >
+          {{ item.optionId === 2 ? item.settingValue : item.primaryName }}
+        </mat-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

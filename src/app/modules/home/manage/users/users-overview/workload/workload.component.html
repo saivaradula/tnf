@@ -1,0 +1,31 @@
+<div
+  id="chart"
+  *ngIf="
+    chartOptions &&
+    workLoadData?.categories?.length !== 0 &&
+    workLoadData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [legend]="chartOptions.legend!"
+    [responsive]="chartOptions.responsive!"
+    [xaxis]="chartOptions.xaxis!"
+    [fill]="chartOptions.fill!"
+    [tooltip]="chartOptions.tooltip!"
+  >
+  </apx-chart>
+</div>
+
+<div
+  class="norecord-chart"
+  *ngIf="
+    workLoadData?.categories?.length === 0 && workLoadData?.series?.length === 0
+  "
+>
+  <img src="assets/images/column-icon.svg" alt="Column Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

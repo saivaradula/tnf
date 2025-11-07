@@ -1,0 +1,504 @@
+<div
+  class="sidenav-body form wp-100"
+  [ngClass]="basicInfoForm.dirty || contactDetailArray.dirty ? 'mb-4' : ''"
+>
+  <form [formGroup]="basicInfoForm">
+    <div class="sidenav-body-content">
+      <div class="content-box pt-0">
+        <div class="form-field toggle-option">
+          <button
+            class="action-button mr-1"
+            [ngClass]="
+              !isIndividualSelected ? 'primary-button' : 'secondary-button'
+            "
+            (click)="onCompanySelected()"
+            type="button"
+            mat-button
+            disableRipple
+          >
+            Company
+          </button>
+          <button
+            class="action-button"
+            [ngClass]="
+              isIndividualSelected ? 'primary-button' : 'secondary-button'
+            "
+            type="button"
+            mat-button
+            (click)="onIndividualSelected()"
+            disableRipple
+          >
+            Individual
+          </button>
+        </div>
+        <div *ngIf="!isIndividualSelected">
+          <div class="form-field">
+            <p>Company Name <span class="text-red">*</span></p>
+            <mat-form-field
+              appearance="fill"
+              class="light-bg w-295"
+              [ngClass]="{
+                'is-invalid':
+                  isFormSubmitted && getFormControls.companyName.errors
+              }"
+            >
+              <input
+                cdkFocusInitial
+                type="text"
+                matInput
+                formControlName="companyName"
+                [matAutocomplete]="auto"
+                required
+                maxlength="100"
+                (keyup)="onCompanySearch($event)"
+                readonly
+              />
+              <mat-icon class="downarrow" matSuffix
+                >keyboard_arrow_down</mat-icon
+              >
+              <mat-autocomplete
+                #auto="matAutocomplete"
+                (optionSelected)="onCompanySelection($event)"
+                #input
+              >
+                <mat-option
+                  *ngFor="let option of companyList"
+                  [value]="option.name"
+                >
+                  {{ option.name }}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+          <div class="form-field">
+            <p>Company Number</p>
+            <mat-form-field appearance="fill" class="w-295">
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                maxlength="8"
+                formControlName="companyNumber"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field m-0">
+            <p>VAT Number</p>
+            <mat-form-field appearance="fill" class="w-295">
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                maxlength="100"
+                formControlName="vatNumber"
+              />
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="content-box pt-0" *ngIf="isIndividualSelected">
+          <div class="form-field">
+            <p>Full Name <span class="text-red">*</span></p>
+            <div class="form-field-name">
+              <ng-select
+                class="w-80 mr-10"
+                formControlName="title"
+                [ngClass]="{
+                  'is-invalid': isFormSubmitted && getFormControls.title.errors
+                }"
+              >
+                <ng-option
+                  *ngFor="let prefix of titleList"
+                  [value]="prefix.id"
+                  >{{ prefix.name }}</ng-option
+                >
+              </ng-select>
+              <mat-form-field
+                appearance="fill"
+                [ngClass]="{
+                  'is-invalid':
+                    isFormSubmitted && getFormControls.fullName.errors
+                }"
+              >
+                <input
+                  matInput
+                  cdkFocusInitial
+                  autocomplete="off"
+                  required
+                  maxlength="100"
+                  formControlName="fullName"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+        <div class="content-box hr mt-1">
+          <div class="form-field-title">
+            <p>Address Details</p>
+            <span class="font-size-12"
+              >This will show as sender details in invoice</span
+            >
+          </div>
+          <div class="form-field">
+            <p>Address Line 1 <span class="text-red">*</span></p>
+            <mat-form-field
+              class="w-295"
+              appearance="fill"
+              [ngClass]="{
+                'is-invalid': isFormSubmitted && getFormControls.address1.errors
+              }"
+            >
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                required
+                maxlength="1000"
+                formControlName="address1"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field">
+            <p>Address Line 2</p>
+            <mat-form-field appearance="fill" class="w-295">
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                maxlength="1000"
+                formControlName="address2"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field">
+            <p>Post Code <span class="text-red">*</span></p>
+            <mat-form-field
+              class="w-295"
+              appearance="fill"
+              [ngClass]="{
+                'is-invalid': isFormSubmitted && getFormControls.postCode.errors
+              }"
+            >
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                required
+                maxlength="100"
+                formControlName="postCode"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field">
+            <p>City</p>
+            <mat-form-field appearance="fill" class="w-295">
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                maxlength="100"
+                formControlName="city"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field">
+            <p>County</p>
+            <mat-form-field appearance="fill" class="w-295">
+              <input
+                matInput
+                cdkFocusInitial
+                autocomplete="off"
+                maxlength="255"
+                formControlName="county"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field remove-list">
+            <p>Country</p>
+            <ng-select
+              class="w-295"
+              #selectType
+              (focus)="selectType.open()"
+              (valueChange)="selectType.close()"
+              formControlName="country"
+              [ngClass]="{
+                'is-invalid': isFormSubmitted && getFormControls.country.errors
+              }"
+              [readonly]="true"
+            >
+              <ng-option *ngFor="let cl of countryList" [value]="cl.id">{{
+                cl.description
+              }}</ng-option>
+            </ng-select>
+          </div>
+
+          <div class="form-field m-0 remove-list">
+            <p>Currency</p>
+
+            <ng-select
+              class="w-295"
+              formControlName="currency"
+              [readonly]="true"
+              [ngClass]="{
+                'is-invalid': isFormSubmitted && getFormControls.currency.errors
+              }"
+            >
+              <ng-option *ngFor="let cl of currencyList" [value]="cl.id"
+                >{{ cl.country }} - {{ cl.name }} - {{ cl.code }}
+              </ng-option>
+            </ng-select>
+          </div>
+        </div>
+        <div class="content-box hr pb-0">
+          <div class="form-field-title">
+            <p>Contact Details</p>
+          </div>
+          <div class="sidenav-table sidenav-table-input">
+            <div class="mat-table-wrapper contact-detail-table">
+              <form [formGroup]="formContactDetail">
+                <ng-container formArrayName="contactDetailArray">
+                  <table
+                    mat-table
+                    [dataSource]="tableDataSource"
+                    aria-describedby="Basic info settings table"
+                  >
+                    <ng-container matColumnDef="closeButton">
+                      <th mat-header-cell *matHeaderCellDef class="w-15"></th>
+                      <td
+                        mat-cell
+                        *matCellDef="let element; let i = index"
+                        [formGroupName]="i"
+                        class="text-align-center"
+                      >
+                        <button
+                          class="close-btn"
+                          type="button"
+                          mat-button
+                          disableRipple
+                          (click)="onDeleteContactDetail(i, element)"
+                        >
+                          <mat-icon>highlight_off</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="name">
+                      <th mat-header-cell *matHeaderCellDef class="w-200">
+                        Full Name <span class="text-red">*</span>
+                      </th>
+                      <td
+                        mat-cell
+                        *matCellDef="let element; let i = index"
+                        [formGroupName]="i"
+                      >
+                        <div class="d-flex">
+                          <ng-select
+                            #selectType
+                            (focus)="selectType.open()"
+                            (valueChange)="selectType.close()"
+                            formControlName="title"
+                            class="w-80 mr-10"
+                          >
+                            <ng-option
+                              *ngFor="let prefix of titleList"
+                              [value]="prefix.id"
+                              >{{ prefix.name }}
+                            </ng-option>
+                          </ng-select>
+                          <mat-form-field floatLabel="never" class="w-200">
+                            <input
+                              matInput
+                              [value]="element.name"
+                              required
+                              formControlName="name"
+                              maxlength="255"
+                              autocomplete="off"
+                            />
+                          </mat-form-field>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="email">
+                      <th mat-header-cell *matHeaderCellDef>
+                        Email
+                        <span class="text-red">*</span>
+                      </th>
+                      <td
+                        mat-cell
+                        *matCellDef="let element; let i = index"
+                        [formGroupName]="i"
+                        class="widthemail"
+                      >
+                        <mat-form-field floatLabel="never" class="wp-100">
+                          <input
+                            matInput
+                            [value]="element.email"
+                            required
+                            autocomplete="off"
+                            formControlName="email"
+                            maxlength="320"
+                          />
+                        </mat-form-field>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="phone">
+                      <th mat-header-cell *matHeaderCellDef class="w-200">
+                        Phone
+                        <span class="text-red">*</span>
+                      </th>
+                      <td
+                        mat-cell
+                        *matCellDef="let element; let i = index"
+                        [formGroupName]="i"
+                      >
+                        <mat-form-field floatLabel="never" class="w-200">
+                          <input
+                            matInput
+                            [value]="element.phone"
+                            required
+                            autocomplete="off"
+                            minlength="0"
+                            (input)="onPhoneInput($event)"
+                            maxlength="16"
+                            formControlName="phone"
+                          />
+                        </mat-form-field>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="isPrimary">
+                      <th
+                        mat-header-cell
+                        *matHeaderCellDef
+                        [ngClass]="'text-align-center'"
+                        class="w-80"
+                      >
+                        Is Primary
+                      </th>
+                      <td
+                        mat-cell
+                        *matCellDef="let element; let i = index"
+                        [formGroupName]="i"
+                        [ngClass]="'text-align-center'"
+                      >
+                        <mat-radio-button
+                          (click)="primaryClick(i, true)"
+                          [checked]="primaryContact.id === i"
+                          formControlName="isPrimary"
+                          ngDefaultControl
+                        >
+                        </mat-radio-button>
+                      </td>
+                    </ng-container>
+                    <tr
+                      mat-header-row
+                      *matHeaderRowDef="
+                        displayContactDetailColumns;
+                        sticky: true
+                      "
+                    ></tr>
+                    <tr
+                      mat-row
+                      *matRowDef="let row; columns: displayContactDetailColumns"
+                    ></tr>
+                    <tr class="mat-row" *matNoDataRow>
+                      <td
+                        class="mat-cell"
+                        [ngClass]="'text-align-center'"
+                        [attr.colspan]="displayContactDetailColumns.length"
+                      >
+                        {{ commonNotificationText.NoRecordsFound }}
+                      </td>
+                    </tr>
+                  </table>
+                </ng-container>
+              </form>
+            </div>
+          </div>
+          <div class="form-field mt-1">
+            <a
+              class="link hyperlink"
+              (click)="addNewRow()"
+              href="javascript:void(0)"
+              >Add New Line</a
+            >
+          </div>
+          <div class="form-field attached mb-0">
+            <p *ngIf="isIndividualSelected">
+              Photo <span class="photo-size">(Size: 100x100 px)</span>
+            </p>
+            <p *ngIf="!isIndividualSelected">
+              Logo <span class="photo-size">(Size: 100x100 px)</span>
+            </p>
+            <img
+              class="mr-1"
+              [src]="url"
+              *ngIf="url"
+              height="100"
+              width="100px"
+              alt="Logo"
+            />
+            <a
+              class="link hyperlink"
+              (click)="onDeletePhoto()"
+              *ngIf="isImageSelected"
+              >Delete Photo</a
+            >
+            <div class="attachFile" [ngClass]="isImageSelected ? 'hidden' : ''">
+              <mat-icon fontSet="material-icons-outlined"
+                >cloud_upload</mat-icon
+              >
+              <input
+                #fileupload
+                id="selectFile"
+                type="file"
+                accept="{{ accept }}"
+                (change)="onFileSelected($event)"
+                autocomplete="off"
+                maxlength="100"
+                formControlName="logo"
+                class="cursor-pointer"
+              />
+              <label for="file" class="cursor-pointer"
+                ><strong>Choose a file</strong> or drag it here</label
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div
+  class="action-wrapper"
+  *ngIf="basicInfoForm.dirty || contactDetailArray.dirty"
+>
+  <div class="sidenav-body-content">
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(false)"
+    >
+      Save
+    </button>
+
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(true)"
+    >
+      Save and Exit
+    </button>
+
+    <button
+      class="action-button secondary-button"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onCancel()"
+    >
+      Cancel Changes
+    </button>
+  </div>
+</div>

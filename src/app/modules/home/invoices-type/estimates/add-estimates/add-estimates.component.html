@@ -1,0 +1,322 @@
+<div class="d-flex h-100">
+  <app-side-list
+    [getModuleId]="moduleId"
+    (showSideListAction)="showSideListAction($event)"
+    (toggleSideList)="toggleSideList($event)"
+    [reloadSideList]="reloadSideList"
+    (reloadPage)="ngOnInit()"
+  ></app-side-list>
+  <div
+    class="form"
+    [ngClass]="{
+      'hide-sidelist': istoggleSideList,
+      'mb-4':
+        basicInfoDetails?.clientForm.dirty ||
+        basicInfoDetails?.estimateForm.dirty ||
+        basicInfoDetails?.footerForm.dirty ||
+        basicInfoDetails?.discountForm.dirty ||
+        basicInfoDetails?.costForm.dirty ||
+        basicInfoDetails?.estimateDetailArray.dirty
+    }"
+    *ngIf="
+      !isShowSideListAction && !showEstimateSettingsForm && !showClientEdit
+    "
+  >
+    <div class="sidenav-body">
+      <div class="sidenav-body-content" *ngIf="!showSendForm && !showNoteForm">
+        <div class="mat-dialog-wrapper form-list-content p-0 mb-10">
+          <div class="main-contain">
+            <div class="sidenav-header">
+              <div class="d-flex align-items-center justify-space-between">
+                <h2>
+                  <span>
+                    {{ headerText }}
+                  </span>
+                </h2>
+                <div>
+                  <button
+                    mat-button
+                    class="header-text-close d-flex align-items-center"
+                    disableRipple
+                    (click)="onCloseClick()"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="accordion-toggle">
+            <mat-icon
+              (click)="toggleAccordion(); accordion.openAll()"
+              *ngIf="isExpandAll"
+              >keyboard_double_arrow_down
+            </mat-icon>
+            <mat-icon
+              (click)="toggleAccordion(); accordion.closeAll()"
+              *ngIf="!isExpandAll"
+              >keyboard_double_arrow_up
+            </mat-icon>
+          </div>
+          <mat-accordion
+            [multi]="true"
+            [expanded]="true"
+            [ngClass]="isViewMode ? 'is-readonly' : ''"
+          >
+            <mat-expansion-panel [expanded]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    class="text-primary"
+                    >description</mat-icon
+                  >
+                  <div class="d-flex flex-column">
+                    <span>Basic Info</span>
+                    <span
+                      *ngIf="estimateId !== defaultGuidValue"
+                      class="font-size-14 text-black"
+                      >Created :
+                      <span class="fw-normal">{{
+                        estimateHistoryData?.createdOn | date : "dd-LLL-yyyy"
+                      }}</span>
+                    </span>
+                  </div>
+                </mat-panel-title>
+                <div
+                  [ngClass]="estimateId !== defaultGuidValue ? '' : 'hidden'"
+                  class="status-button"
+                  *ngFor="let status of feeStatusList"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    *ngIf="status.isDisplay"
+                    class="action-button mr-1"
+                    [disabled]="isViewMode"
+                    [ngClass]="status.id === buttonId ? 'primary-button' : ''"
+                    (click)="onButtonClick(status.id)"
+                    type="button"
+                    mat-button
+                    disableRipple
+                    title="{{ status.name }}"
+                  >
+                    <mat-icon
+                      fontSet="material-icons-outlined"
+                      class="mr-5"
+                      [ngClass]="status.id === 2 ? 'decline-icon' : ''"
+                      >{{ status.icon }}
+                    </mat-icon>
+                    <span *ngIf="status.id === buttonId"
+                      >{{ status.name }}
+                    </span>
+                  </button>
+                </div>
+              </mat-expansion-panel-header>
+              <app-add-estimate-basic-info
+                [estimateId]="estimateId"
+                [triggerEditEstimateBasicInfoData]="
+                  triggerEditEstimateBasicInfoData
+                "
+                [triggerIsFormInvalid]="triggerIsFormInvalid"
+                (editClientClick)="editClient($event)"
+                (editEstimateSettingClick)="editEstimateSetting()"
+              ></app-add-estimate-basic-info>
+            </mat-expansion-panel>
+            <mat-expansion-panel
+              [expanded]="true"
+              [ngClass]="estimateId !== defaultGuidValue ? '' : 'hidden'"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    class="text-primary"
+                    >send</mat-icon
+                  >
+                  <div class="d-flex flex-column">
+                    <span>Send</span>
+                    <span
+                      *ngIf="estimateId !== defaultGuidValue"
+                      class="font-size-14 text-black"
+                      >Last Sent :
+                      <span class="fw-normal">{{
+                        estimateHistoryData?.lastSentOn
+                      }}</span></span
+                    >
+                  </div>
+                </mat-panel-title>
+                <button
+                  class="action-button mr-1 border-button"
+                  (click)="onSendClick()"
+                  type="button"
+                  mat-button
+                  disableRipple
+                >
+                  Send
+                </button>
+              </mat-expansion-panel-header>
+            </mat-expansion-panel>
+            <mat-expansion-panel
+              [expanded]="true"
+              [ngClass]="estimateId !== defaultGuidValue ? '' : 'hidden'"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon class="text-primary">timeline</mat-icon> Activity
+                </mat-panel-title>
+                <button
+                  class="action-button border-button mr-1"
+                  (click)="onAddNoteClick()"
+                  type="button"
+                  mat-button
+                  disableRipple
+                >
+                  Add Notes
+                </button>
+              </mat-expansion-panel-header>
+              <app-activity-details
+                [getModuleId]="moduleId"
+                [triggerLoadTimeLineData]="triggerLoadTimeLineData"
+              >
+              </app-activity-details>
+            </mat-expansion-panel>
+          </mat-accordion>
+        </div>
+      </div>
+      <div class="send" *ngIf="showSendForm">
+        <app-send-email
+          [getModuleId]="moduleId"
+          [universalId]="estimateId"
+          (onCloseClick)="onSendEmailCloseClick()"
+        ></app-send-email>
+      </div>
+      <div class="record" *ngIf="showNoteForm">
+        <app-notes
+          [getModuleId]="moduleId"
+          [universalId]="estimateId"
+          (onCloseClick)="onNoteCloseClick()"
+        ></app-notes>
+      </div>
+    </div>
+
+    <app-buttons
+      *ngIf="
+        basicInfoDetails?.clientForm.dirty ||
+        basicInfoDetails?.estimateForm.dirty ||
+        basicInfoDetails?.footerForm.dirty ||
+        basicInfoDetails?.discountForm.dirty ||
+        basicInfoDetails?.costForm.dirty ||
+        basicInfoDetails?.estimateDetailArray.dirty
+      "
+      [getModuleId]="moduleId"
+      (triggerOnSaveClick)="onSave($event.isExit)"
+      (triggerOnCancelClick)="onCancel(true)"
+    >
+    </app-buttons>
+  </div>
+
+  <div
+    class="form mb-4"
+    [ngClass]="[istoggleSideList ? 'hide-sidelist' : '']"
+    *ngIf="showClientEdit"
+  >
+    <div>
+      <div class="back-button-wrapper sidenav-body-content pb-0">
+        <button
+          class="back-button"
+          mat-button
+          disableRipple
+          (click)="onBackLinkClick()"
+        >
+          <mat-icon fontSet="material-icons-outlined"
+            >arrow_circle_left</mat-icon
+          ><span class="hyperlink">Back to estimate</span>
+        </button>
+      </div>
+      <div class="mb-1 inner-invoice-info">
+        <app-add-client
+          [isFromInvoice]="true"
+          [triggerEditClientData]="triggerEditClientData"
+          [triggerSaveClient]="triggerSaveClient"
+          [triggerCancelClient]="triggerCancelClient"
+        >
+        </app-add-client>
+      </div>
+      <div class="action-wrapper">
+        <div class="sidenav-body-content">
+          <button
+            class="action-button primary-button mr-1"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onSaveClient()"
+          >
+            Save
+          </button>
+          <button
+            class="action-button secondary-button"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onCancelClient()"
+          >
+            Cancel Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="form mb-4"
+    [ngClass]="[istoggleSideList ? 'hide-sidelist' : '']"
+    *ngIf="showEstimateSettingsForm"
+  >
+    <div>
+      <div class="back-button-wrapper sidenav-body-content pb-0">
+        <button
+          class="back-button"
+          mat-button
+          disableRipple
+          (click)="onBackLinkClick()"
+        >
+          <mat-icon fontSet="material-icons-outlined"
+            >arrow_circle_left</mat-icon
+          ><span class="hyperlink">Back to estimate</span>
+        </button>
+      </div>
+      <div class="mb-1">
+        <app-estimates-settings
+          [triggerEditEstimateSettingData]="triggerEditEstimateSettingData"
+          [triggerSaveEstimateSetting]="triggerSaveEstimateSetting"
+          [triggerCancelEstimateSetting]="triggerCancelEstimateSetting"
+        >
+        </app-estimates-settings>
+      </div>
+      <div class="action-wrapper">
+        <div class="sidenav-body-content">
+          <button
+            class="action-button primary-button mr-1"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onSaveEstimateSetting()"
+          >
+            Save
+          </button>
+          <button
+            class="action-button secondary-button"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onCancelEstimateSetting()"
+          >
+            Cancel Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

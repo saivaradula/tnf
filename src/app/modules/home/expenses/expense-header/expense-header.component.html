@@ -1,0 +1,171 @@
+<div class="expense-header">
+  <div>
+    <div class="content-header">
+      <div class="content-header-input">
+        <button
+          class="action-button primary-button"
+          mat-button
+          disableRipple
+          (click)="onAddClick()"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add Expense</span>
+        </button>
+        <mat-form-field appearance="fill" class="search-field w-200">
+          <input
+            matInput
+            placeholder="Search"
+            autocomplete="off"
+            (keyup)="onSearch($event)"
+          />
+          <mat-icon>search</mat-icon>
+        </mat-form-field>
+
+        <ng-select
+          class="w-150 inner-width"
+          panelClass="myPanelClass"
+          #ExpenseTypeId
+          (focus)="ExpenseTypeId.open()"
+          (valueChange)="ExpenseTypeId.close()"
+          [disableOptionCentering]="true"
+          [(ngModel)]="selectedExpenseTypeId"
+          cdkFocusInitial
+          panelClass="myPanelClass"
+          [disableOptionCentering]="true"
+          (change)="onExpenseTypeSelectionChange($event)"
+        >
+          <ng-option [value]="selectedExpenseTypeId">Expense Types</ng-option>
+          <ng-option *ngFor="let et of expenseTypeList" [value]="et.universalId"
+            >{{ et.name }}
+          </ng-option>
+        </ng-select>
+
+        <ng-select
+          *ngIf="!isRegularUser"
+          class="w-150 inner-width"
+          panelClass="myPanelClass"
+          #Users
+          (focus)="Users.open()"
+          (valueChange)="Users.close()"
+          [disableOptionCentering]="true"
+          [(ngModel)]="selectedUserId"
+          (change)="onUserSelectionChange($event)"
+        >
+          <ng-option [value]="selectedUserId">Users</ng-option>
+          <ng-option *ngFor="let user of allUsers" [value]="user.universalId">
+            {{ user.name }}
+          </ng-option>
+        </ng-select>
+      </div>
+      <div class="content-right-button">
+        <div class="sidenav-content">
+          <ng-select
+            class="w-120 month-filter"
+            panelClass="myPanelClass"
+            [disableOptionCentering]="true"
+            (change)="onSelectionChange($event)"
+            [(ngModel)]="filter"
+            #selectType
+            (focus)="selectType.open()"
+            (valueChange)="selectType.close()"
+          >
+            <ng-option *ngFor="let filter of filterTypes" [value]="filter.id">
+              {{ filter.name }}
+            </ng-option>
+          </ng-select>
+          <form [formGroup]="calendarForm" *ngIf="showCalendar">
+            <div class="d-flex align-center">
+              <mat-form-field>
+                <mat-date-range-input [rangePicker]="picker">
+                  <input
+                    matStartDate
+                    matInput
+                    [value]="startDate.value"
+                    formControlName="start"
+                    #start
+                    readonly
+                  />
+                  <input
+                    matEndDate
+                    matInput
+                    [value]="endDate.value"
+                    formControlName="end"
+                    #end
+                    readonly
+                    (dateChange)="dateRangeChange(start.value, end.value)"
+                  />
+                </mat-date-range-input>
+                <mat-datepicker-toggle
+                  matPrefix
+                  [for]="picker"
+                ></mat-datepicker-toggle>
+                <mat-date-range-picker #picker></mat-date-range-picker>
+                <div class="mar-daterange-arrow">
+                  <button (click)="lessWeek()" type="button" disableRipple>
+                    <mat-icon>keyboard_arrow_left</mat-icon>
+                  </button>
+                  <button (click)="addWeek()" type="button" disableRipple>
+                    <mat-icon>keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+              </mat-form-field>
+            </div>
+          </form>
+          <ng-select
+            class="w-130"
+            [(ngModel)]="defaultExpenseStatus"
+            #type
+            (focus)="type.open()"
+            (valueChange)="type.close()"
+            panelClass="myPanelClass"
+            [disableOptionCentering]="true"
+            (change)="onStatusChange($event)"
+          >
+            <ng-option
+              *ngFor="let es of expenseStatus | useEnumValue"
+              [value]="es.key"
+            >
+              {{ es.value }}
+            </ng-option>
+          </ng-select>
+          <div class="toolbar">
+            <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu
+              #menu="matMenu"
+              class="action-menu more-menu header-more-menu"
+              xPosition="before"
+            >
+              <button
+                mat-menu-item
+                (click)="export(exportType.Excel, false)"
+                disableRipple
+              >
+                <mat-icon>border_all</mat-icon>Export to Excel
+              </button>
+              <button
+                mat-menu-item
+                (click)="export(exportType.CSV, false)"
+                disableRipple
+              >
+                <mat-icon fontSet="material-icons-outlined"
+                  >description</mat-icon
+                >Export to CSV
+              </button>
+              <button
+                mat-menu-item
+                (click)="export(exportType.PDF, false)"
+                disableRipple
+              >
+                <mat-icon fontSet="material-icons-outlined"
+                  >picture_as_pdf</mat-icon
+                >Export to PDF
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

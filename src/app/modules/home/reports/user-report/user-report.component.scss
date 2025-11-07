@@ -1,0 +1,23 @@
+@import "variables";
+form {
+  .mat-form-field {
+    width: 260px;
+  }
+}
+
+.mat-table-wrapper {
+  height: calc(100vh - 235px);
+  &-pagination {
+    height: calc(100vh - 315px);
+  }
+}
+.report-box {
+  .report-detail {
+    width: 33.33%;
+    padding: 0 25px;
+    border-right: 1px solid $gray-800;
+    &:last-child {
+      border-right: none;
+    }
+  }
+}

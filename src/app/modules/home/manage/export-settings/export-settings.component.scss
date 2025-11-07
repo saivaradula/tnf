@@ -1,0 +1,38 @@
+@import "variables";
+
+.selected {
+  border: 1px solid $primary;
+  box-shadow: 2px 2px 0px 1px $white;
+  background-color: $primary;
+  border-color: $primary;
+
+  mat-icon {
+    color: $white;
+  }
+}
+
+.selectedFile {
+  .mat-icon {
+    color: $primary;
+  }
+  p {
+    color: $primary;
+  }
+}
+
+.export-setting {
+  .mat-form-field {
+    width: 200px;
+  }
+  form {
+    .mat-form-field {
+      width: 260px;
+      margin-left: 0;
+      margin-right: 10px;
+    }
+  }
+}
+
+.action-wrapper {
+  width: calc(100% - 100px);
+}

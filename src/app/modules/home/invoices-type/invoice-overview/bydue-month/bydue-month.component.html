@@ -1,0 +1,60 @@
+<div class="hr-bottom">
+  <div class="d-flex align-items-center justify-space-between gap-15 pb-1">
+    <p class="font-size-16 text-gray mb-0">Balance Amount by Due Month</p>
+  </div>
+</div>
+<div
+  id="chart"
+  class="d-none"
+  *ngIf="
+    chartOptions &&
+    invoiceBalanceAmountByDueMonthData?.categories?.length !== 0 &&
+    invoiceBalanceAmountByDueMonthData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [legend]="chartOptions.legend!"
+    [responsive]="chartOptions.responsive!"
+    [xaxis]="chartOptions.xaxis!"
+    [fill]="chartOptions.fill!"
+    [tooltip]="chartOptions.tooltip!"
+  >
+  </apx-chart>
+</div>
+
+<div class="cust-height mt-1">
+  <ejs-chart
+    allowResizing="true"
+    id="bydue-month"
+    [primaryXAxis]="primaryXAxis"
+    [primaryYAxis]="primaryYAxis"
+    [title]="title"
+    [tooltip]="tooltip"
+  >
+    <e-series-collection>
+      <e-series
+        fill="#FFC3BA"
+        columnWidth="0.4"
+        [dataSource]="chartData"
+        type="Column"
+        xName="country"
+        yName="gold"
+      ></e-series>
+    </e-series-collection>
+  </ejs-chart>
+</div>
+
+<div
+  class="norecord-chart d-none"
+  *ngIf="
+    invoiceBalanceAmountByDueMonthData?.categories?.length === 0 &&
+    invoiceBalanceAmountByDueMonthData?.series?.length === 0
+  "
+>
+  <img src="assets/images/column-icon.svg" alt="Column Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

@@ -1,0 +1,9 @@
+.mat-table-wrapper {
+  .mat-table {
+    .mat-row {
+      &:hover {
+        box-shadow: none;
+      }
+    }
+  }
+}

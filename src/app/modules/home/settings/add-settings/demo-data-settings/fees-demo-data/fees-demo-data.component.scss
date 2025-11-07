@@ -1,0 +1,9 @@
+.card-body {
+  overflow-x: scroll;
+  .mat-table {
+    table-layout: inherit;
+    .mat-row:hover {
+      box-shadow: none;
+    }
+  }
+}

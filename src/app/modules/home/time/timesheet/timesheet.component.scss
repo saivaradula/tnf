@@ -1,0 +1,118 @@
+@import "variables";
+.timelog-wrap {
+  height: calc(100vh - 86px);
+  // overflow-y: auto;
+}
+.mat-table-wrapper {
+  height: calc(100vh - 270px);
+  // width: 1242px;
+  overflow: scroll;
+  .mat-table {
+    table-layout: inherit;
+    .mat-header-row {
+      .mat-header-cell {
+        padding: 0 8px;
+      }
+    }
+    .mat-row {
+      .mat-cell {
+        padding: 7px 8px;
+      }
+      &:last-child {
+        .mat-cell {
+          &:first-child {
+            .text-align-center {
+              text-align: left !important;
+            }
+          }
+        }
+      }
+    }
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+  }
+  .mat-footer-row {
+    height: 37px;
+    .mat-cell {
+      text-align: center;
+    }
+  }
+}
+
+.bdr-left {
+  border-right: 1px solid $primary;
+  padding-right: 20px;
+}
+.content-right-button {
+  .mat-icon {
+    width: 19px;
+    height: 19px;
+    font-size: 19px;
+    line-height: 18px;
+    padding-right: 5px;
+  }
+  button {
+    &.secondary-button {
+      padding: 0 10px;
+    }
+  }
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}
+
+.sidenav-container {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  background-color: transparent;
+  &.mat-drawer-container-has-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .sidenav-drawer {
+    width: 400px;
+  }
+  .mat-dialog-wrapper {
+    form {
+      overflow: auto;
+      height: calc(100vh - 140px);
+      padding: 0 10px 0 5px;
+    }
+  }
+  &.timesheet-drawer {
+    .mat-dialog-wrapper {
+      form {
+        form {
+          overflow: visible;
+          height: auto;
+          padding: 0;
+        }
+      }
+    }
+  }
+  .sidenav-body-content {
+    height: calc(100vh - 30px);
+    .contact-button {
+      position: absolute;
+      bottom: 0;
+      background-color: $white;
+      padding: 15px 20px;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      box-shadow: 0 -4px 6px 1px #0000000d;
+    }
+  }
+}

@@ -1,0 +1,38 @@
+@import "variables";
+
+.sidenav-side {
+  width: 500px;
+}
+
+.sidenav-body {
+  .mat-button-disabled {
+    color: $primary;
+    cursor: not-allowed;
+  }
+}
+
+::ng-deep .mat-progress-spinner circle,
+.mat-spinner circle {
+  stroke: #ffffff;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 13px;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-container {
+  display: inline-block;
+  position: relative;
+}
+
+.mat-button.btnDisabled {
+  color: rgb(0 0 0 / 0%) !important;
+}

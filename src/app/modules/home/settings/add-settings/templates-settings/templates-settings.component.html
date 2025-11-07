@@ -1,0 +1,153 @@
+<div
+  class="sidenav-body form wp-100"
+  [ngClass]="isDirty || formSignature.dirty ? 'mb-4' : ''"
+>
+  <div class="sidenav-body-content">
+    <div class="email-template">
+      <div class="accordion-toggle">
+        <mat-icon
+          (click)="toggleAccordion(); accordion.openAll()"
+          *ngIf="isExpandAll"
+          >keyboard_double_arrow_down</mat-icon
+        >
+        <mat-icon
+          (click)="toggleAccordion(); accordion.closeAll()"
+          *ngIf="!isExpandAll"
+          >keyboard_double_arrow_up</mat-icon
+        >
+      </div>
+      <mat-accordion [multi]="true">
+        <mat-expansion-panel
+          [expanded]="true"
+          *ngFor="
+            let template of emailTemplate;
+            let templateIndex = index;
+            first as isFirst
+          "
+        >
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <div class="d-flex flex-column">
+                <span>{{ template.templateTypeName }}</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div>
+            <div class="email-template-wrapper sidenav-body-content pt-0">
+              <div class="vertical-box p-0">
+                <div
+                  class="vertical-box-content"
+                  id="{{ templateIndex }}"
+                  *ngFor="
+                    let items of template.templateDetails;
+                    let templateIndex1 = index
+                  "
+                >
+                  <h2 class="common-title fw-bold font-size-16 text-gray">
+                    {{ items.displayName }}
+                  </h2>
+                  <div class="form-field mb-1">
+                    <p class="pr-1">Subject</p>
+
+                    <app-textarea-highlight
+                      (triggerTemplateIsDirty)="isTemplateDirty($event)"
+                      (triggerUpdatedData)="items.subject = $event"
+                      [inputNum]="1"
+                      [subjectText]="items.subject!"
+                      [displayName]="items.displayName!"
+                      [(ngModel)]="items.subject!"
+                      [triggerGetTextFieldData]="items"
+                      [suggestedLabels]="items.suggestedLabels"
+                      ngDefaultControl
+                    >
+                    </app-textarea-highlight>
+                  </div>
+
+                  <div class="form-field align-items-start mb-1">
+                    <p class="pr-1">Message</p>
+
+                    <app-textarea-highlight
+                      (triggerTemplateIsDirty)="isTemplateDirty($event)"
+                      (triggerUpdatedData)="items.templateHtml = $event"
+                      [inputNum]="0"
+                      [subjectText]="items.templateHtml!"
+                      [displayName]="items.displayName!"
+                      [(ngModel)]="items.templateHtml!"
+                      [triggerGetTextFieldData]="items"
+                      [suggestedLabels]="items.suggestedLabels"
+                      ngDefaultControl
+                    >
+                    </app-textarea-highlight>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="true" *ngIf="showSignature">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <div class="d-flex flex-column">
+                <span>Signature</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div>
+            <div class="email-template-wrapper sidenav-body-content pt-0">
+              <form [formGroup]="formSignature">
+                <div class="vertical-box">
+                  <h2 class="common-title font-size-16 fw-bold text-gray">
+                    Signature for All Emails
+                  </h2>
+                  <div class="form-field mb-1 align-items-start message">
+                    <p class="pr-1">Signature</p>
+                    <angular-editor
+                      id="editor1"
+                      formControlName="signatureAddress"
+                      [config]="editorConfig"
+                    >
+                    </angular-editor>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </div>
+  </div>
+</div>
+<app-custom-notifications></app-custom-notifications>
+<div class="action-wrapper" *ngIf="this.isDirty || formSignature.dirty">
+  <div class="sidenav-body-content">
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(false)"
+    >
+      Save
+    </button>
+
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onSave(true)"
+    >
+      Save and Exit
+    </button>
+
+    <button
+      class="action-button secondary-button"
+      type="button"
+      mat-button
+      disableRipple
+      (click)="onCancel()"
+    >
+      Cancel Changes
+    </button>
+  </div>
+</div>

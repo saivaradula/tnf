@@ -1,0 +1,28 @@
+@import "variables";
+
+.mat-table {
+  table-layout: inherit;
+  .onelineclamp {
+    width: 180px;
+  }
+}
+.vertical-tab-content {
+  .vertical-box {
+    height: 100%;
+
+    .payment-details {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+
+  .vertical-form {
+    .form-field {
+      height: 76px;
+    }
+  }
+}
+
+.tab-content {
+  padding: 3px;
+}

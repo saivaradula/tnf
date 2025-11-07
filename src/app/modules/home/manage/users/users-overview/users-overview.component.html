@@ -1,0 +1,444 @@
+<div class="overview-wrapper">
+  <div class="card-wrapper pt-1 pb-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon fontSet="material-icons-outlined">update</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">Total Jobs</h2>
+          <span>{{ overview?.totalJob }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.thisMonthScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.thisMonthScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.thisMonthScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.thisMonthDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.thisMonthScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.thisMonthScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon>currency_pound</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">Yet to Start</h2>
+          <span>{{ overview?.totalYetToStartJob }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.yetToStartScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.yetToStartScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.yetToStartScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.yetToStartDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.yetToStartScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.yetToStartScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon>people_outline</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">In Progress</h2>
+          <span>{{ overview?.totalInProgressJob }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.inProgressScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.inProgressScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.inProgressScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.totalInProgressDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.inProgressScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.inProgressScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon>schedule</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">Completed</h2>
+          <span>{{ overview?.totalCompletedJob }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.completedScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.completedScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.completedScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.totalCompletedDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.completedScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.completedScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dash-row">
+    <div class="dash-col-full">
+      <div class="card mb-1">
+        <p class="font-size-16 text-gray hr-bottom pb-1">Details</p>
+        <div class="user-details">
+          <div class="dash-row detail-card">
+            <div class="dash-col">
+              <div class="card">
+                <div
+                  class="d-flex align-items-center justify-space-between gap-10"
+                >
+                  <div>
+                    <p class="font-size-14 text-gray mb-0">
+                      Total Capacity Hours
+                    </p>
+                    <p class="font-size-14 text-gray mb-0 fw-bold">
+                      {{ overview?.totalCapacity }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="font-size-14 text-gray mb-0">
+                      Total Logged Hours
+                    </p>
+                    <p class="font-size-14 text-gray mb-0 fw-bold">
+                      {{ overview?.totalHours }}
+                    </p>
+                  </div>
+                  <div>
+                    <p class="font-size-14 text-gray mb-0">Remaining Hours</p>
+                    <p class="font-size-14 text-gray mb-0 fw-bold">
+                      {{ overview?.totalRemaining }}
+                    </p>
+                  </div>
+                </div>
+                <div class="user-progress">
+                  <div id="chart">
+                    <apx-chart
+                      [series]="chartOptions.series!"
+                      [chart]="chartOptions.chart!"
+                      [dataLabels]="chartOptions.dataLabels!"
+                      [plotOptions]="chartOptions.plotOptions!"
+                      [xaxis]="chartOptions.xaxis!"
+                      [stroke]="chartOptions.stroke!"
+                      [fill]="chartOptions.fill!"
+                      [title]="chartOptions.title!"
+                      [legend]="chartOptions.legend!"
+                      [grid]="chartOptions.grid!"
+                      [tooltip]="chartOptions.tooltip!"
+                    ></apx-chart>
+                  </div>
+                </div>
+                <div class="ml-10 mr-10 user-list-view">
+                  <div
+                    class="d-flex align-items-center justify-space-between gap-10"
+                  >
+                    <div
+                      class="font-size-12 text-gray d-flex align-items-center gap-5"
+                    >
+                      <span class="fill-box"></span>Billable
+                    </div>
+                    <div class="font-size-12 text-gray fw-bold">
+                      {{ overview?.totalBillableHours }}
+                    </div>
+                  </div>
+                  <div
+                    class="d-flex align-items-center justify-space-between gap-10"
+                  >
+                    <div
+                      class="font-size-12 text-gray d-flex align-items-center gap-5"
+                    >
+                      <span class="unfill-box"></span>Non Billable
+                    </div>
+                    <div class="font-size-12 text-gray fw-bold">
+                      {{ overview?.totalNonBillableHours }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="pb-5"></div>
+              <div class="card pt-1">
+                <p class="font-size-16 text-gray pb-1 hr-bottom mb-0">
+                  Time Logged by Task
+                </p>
+                <div class="tasks-details">
+                  <app-timeby-task
+                    [triggerTimeByTaskData]="triggerTimeByTaskData"
+                  ></app-timeby-task>
+                </div>
+              </div>
+            </div>
+            <div class="dash-col">
+              <div class="card">
+                <p class="font-size-16 text-gray pb-1 hr-bottom mb-10">
+                  Time Recorded
+                </p>
+                <div class="custom-calander">
+                  <ejs-schedule
+                    width="100%"
+                    height="100%"
+                    [(currentView)]="currentView"
+                    (eventRendered)="onEventRendered($event)"
+                    [selectedDate]="selectedDate"
+                    [eventSettings]="eventSettings"
+                    [showHeaderBar]="false"
+                    (popupOpen)="onPopupOpen($event)"
+                  >
+                    <e-views>
+                      <e-view
+                        option="Month"
+                        [showWeekend]="showWeekend"
+                      ></e-view>
+                    </e-views>
+                  </ejs-schedule>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-col">
+      <div class="card">
+        <p class="font-size-16 text-gray pb-1 hr-bottom">Working Today on</p>
+        <div class="working-details">
+          <div class="working-list" *ngFor="let workingToday of workingTodays">
+            <div class="font-size-14 text-gray d-flex gap-20">
+              <div class="w-80">
+                <div
+                  class="font-size-12 fw-normal unfill-box mb-5"
+                  *ngIf="
+                    timeModeId === timeMode.StartAndEnd &&
+                    workingToday.startTime !== null
+                  "
+                >
+                  {{ workingToday.startTime }}
+                </div>
+                <div
+                  class="unfill-box"
+                  *ngIf="
+                    timeModeId === timeMode.StartAndEnd &&
+                    workingToday.startTime !== null
+                  "
+                >
+                  {{ workingToday.endTime }}
+                </div>
+                <div
+                  class="font-size-14 fw-bold d-flex"
+                  *ngIf="
+                    timeModeId === timeMode.Duration ||
+                    workingToday.startTime === null
+                  "
+                >
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    class="font-size-16"
+                    >watch_later</mat-icon
+                  >
+                  {{ workingToday.timeSpent }}
+                </div>
+              </div>
+              <div>
+                <div class="font-size-14 text-gray">
+                  {{ workingToday.taskName }}
+                </div>
+                <div class="font-size-12 text-light">
+                  {{ workingToday.subTaskName }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="norecord-chart text-align-center"
+          *ngIf="workingTodays?.length === 0"
+        >
+          <img src="assets/images/timer-icon.svg" alt="Timer" />
+          <p class="pt-1">
+            Looks like you don’t have any <br />
+            planned work for today!
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="dash-col">
+      <div class="card mb-1">
+        <p class="font-size-16 text-gray hr-bottom pb-1">
+          Logged Hours by Status
+        </p>
+        <app-hoursby-status
+          [triggerHoursbyStatusData]="triggerHoursbyStatusData"
+        ></app-hoursby-status>
+      </div>
+    </div>
+    <div class="dash-col">
+      <div class="card mb-1">
+        <p class="font-size-16 text-gray hr-bottom pb-1">Workload</p>
+        <app-workload
+          [triggerWorkLoadData]="triggerWorkLoadData"
+        ></app-workload>
+      </div>
+    </div>
+    <div class="dash-col d-none">
+      <div class="card mb-1">
+        <p class="font-size-16 text-gray hr-bottom pb-1">Hours</p>
+        <div class="view-details">
+          <div class="view-detail-list">
+            <div class="d-flex align-items-center justify-space-between gap-5">
+              <p class="font-size-14 text-gray fw-bold mb-0 w-100">Today</p>
+              <div>
+                <app-job-increase></app-job-increase>
+              </div>
+              <div class="font-size-26 fw-bold text-primary pr-1">20</div>
+              <div class="danger view-list d-flex align-items-center gap-5">
+                <mat-icon class="font-size-16">south</mat-icon>
+                <span class="font-size-14">12.2%</span>
+                <mat-icon>arrow_drop_down</mat-icon>
+              </div>
+              <div>More than yesterday</div>
+            </div>
+          </div>
+          <div class="view-detail-list">
+            <div class="d-flex align-items-center justify-space-between gap-5">
+              <p class="font-size-14 text-gray fw-bold mb-0 w-100">This Week</p>
+              <div>
+                <app-job-increase></app-job-increase>
+              </div>
+              <div class="font-size-26 fw-bold text-primary pr-1">40</div>
+              <div class="success view-list d-flex align-items-center gap-5">
+                <mat-icon class="font-size-16">north</mat-icon>
+                <span class="font-size-14">12.2%</span>
+                <mat-icon>arrow_drop_up</mat-icon>
+              </div>
+              <div>More than last week</div>
+            </div>
+          </div>
+          <div class="view-detail-list">
+            <div class="d-flex align-items-center justify-space-between gap-5">
+              <p class="font-size-14 text-gray fw-bold mb-0 w-100">
+                This Month
+              </p>
+              <div>
+                <app-job-increase></app-job-increase>
+              </div>
+              <div class="font-size-26 fw-bold text-primary pr-1">40</div>
+              <div class="success view-list d-flex align-items-center gap-5">
+                <mat-icon class="font-size-16">north</mat-icon>
+                <span class="font-size-14">12.2%</span>
+                <mat-icon>arrow_drop_up</mat-icon>
+              </div>
+              <div>More than last month</div>
+            </div>
+          </div>
+        </div>
+        <div class="comingsoon">
+          <div class="text-align-center">
+            <img
+              src="assets/images/comingsoon.svg"
+              class="mr-1"
+              alt="Coming Soon"
+            />
+            <h2>Coming Soon!</h2>
+            <p>This page is presently being built diligently by us.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-col">
+      <div class="card mb-1">
+        <p class="font-size-16 text-gray hr-bottom pb-1">
+          Top 5 Clients Working With
+        </p>
+        <app-top-clients
+          [triggerTopWorkingClientData]="triggerTopWorkingClientData"
+        ></app-top-clients>
+      </div>
+    </div>
+  </div>
+</div>

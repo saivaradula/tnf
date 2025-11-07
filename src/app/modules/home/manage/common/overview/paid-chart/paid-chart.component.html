@@ -1,0 +1,32 @@
+<div
+  class="paid-chart"
+  id="chart"
+  *ngIf="
+    chartOptions &&
+    taskChartData?.categories?.length !== 0 &&
+    taskChartData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [legend]="chartOptions.legend!"
+    [responsive]="chartOptions.responsive!"
+    [xaxis]="chartOptions.xaxis!"
+    [fill]="chartOptions.fill!"
+    [tooltip]="chartOptions.tooltip!"
+  >
+  </apx-chart>
+</div>
+<div
+  class="norecord-chart"
+  *ngIf="
+    taskChartData?.categories?.length === 0 &&
+    taskChartData?.series?.length === 0
+  "
+>
+  <img src="assets/images/column-icon.svg" alt="Pie Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

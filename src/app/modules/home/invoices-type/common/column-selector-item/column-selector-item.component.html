@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>Edit the Header of Table</h2>
+<mat-dialog-content class="edit-box">
+  <div *ngFor="let item of dynamicColumnsList; let i = index">
+    <div class="toggle-column d-flex justify-space-between gap-40">
+      <div *ngIf="i <= 2">
+        <p class="fw-bold text-align-left">{{ item.settingName }}</p>
+        <mat-radio-group aria-label="Select an option">
+          <mat-radio-button
+            value="1"
+            [checked]="item.optionId === 1"
+            (change)="radioChange(1, i)"
+            >{{ item.primaryName }}
+          </mat-radio-button>
+          <mat-radio-button
+            value="2"
+            disableRipple
+            [checked]="item.optionId === 2"
+            (change)="radioChange(2, i)"
+          >
+            <div class="d-flex align-items-center gap-10">
+              <div class="form-field">
+                <mat-form-field>
+                  <input
+                    [(ngModel)]="item.settingValue"
+                    [ngModelOptions]="{ standalone: true }"
+                    matInput
+                    value="{{ item.optionId === 2 ? item.settingValue : '' }}"
+                    autocomplete="off"
+                    maxlength="100"
+                    (keyup)="onKeyUp(i)"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+      <div *ngIf="i > 2">
+        <p class="fw-bold text-align-left">{{ item.settingName }}</p>
+        <mat-radio-group aria-label="Select an option">
+          <mat-radio-button
+            value="1"
+            [checked]="item.optionId === 1"
+            (change)="radioChange(1, i)"
+            >{{ item.primaryName }}
+          </mat-radio-button>
+          <mat-radio-button
+            value="2"
+            disableRipple
+            [checked]="item.optionId === 2"
+            (change)="radioChange(2, i)"
+          >
+            <div class="d-flex align-items-center gap-10">
+              <div class="form-field">
+                <mat-form-field>
+                  <input
+                    [(ngModel)]="item.settingValue"
+                    [ngModelOptions]="{ standalone: true }"
+                    matInput
+                    value="{{ item.optionId === 2 ? item.settingValue : '' }}"
+                    autocomplete="off"
+                    maxlength="100"
+                    (keyup)="onKeyUp(i)"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions class="m-0 mt-1 p-0">
+  <button
+    mat-button
+    disableRipple
+    class="action-button primary-button mr-1"
+    (click)="onSave()"
+  >
+    Save
+  </button>
+  <button
+    mat-button
+    mat-dialog-close
+    disableRipple
+    class="action-button secondary-button"
+  >
+    Cancel
+  </button>
+</mat-dialog-actions>

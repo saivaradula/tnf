@@ -1,0 +1,121 @@
+@import "variables";
+form {
+  .mat-form-field {
+    width: 260px;
+    margin-left: 0;
+    margin-right: 10px;
+  }
+}
+mat-checkbox {
+  .mat-checkbox-inner-container {
+    margin-right: 0;
+  }
+}
+
+.mat-table-wrapper {
+  max-height: calc(100vh - 197px);
+  height: auto;
+  overflow-x: scroll !important;
+  .mat-table {
+    .onelineclamp {
+      // max-width: 70px;
+      // min-width: 90%;
+      width: 120px;
+    }
+    .mat-row {
+      .mat-cell {
+        padding: 0 6px;
+        background-color: $white;
+      }
+    }
+    .mat-header-row {
+      .mat-header-cell {
+        padding: 0 6px;
+        background-color: $white;
+      }
+    }
+  }
+}
+
+.mat-table {
+  table-layout: inherit;
+}
+
+tr.example-detail-row {
+  height: 0;
+}
+
+.example-element-detail {
+  overflow: hidden;
+  display: flex;
+  .mat-table {
+    tr {
+      th:first-child,
+      td:first-child {
+        padding-left: 78px !important;
+      }
+    }
+  }
+}
+.inner-table {
+  width: 100%;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  background-color: $success-100;
+  border-radius: 100px;
+}
+
+.column-wrapper {
+  position: relative;
+  .eye-icon {
+    border: 1px solid $primary;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    line-height: 23px;
+    .mat-icon {
+      font-size: 14px;
+      color: $primary;
+    }
+  }
+}
+
+.column {
+  &-selector {
+    box-shadow: 0px 2px 5px 0px rgba($black, 0.25);
+    border-radius: $border-radius;
+    background-color: $white;
+    position: absolute;
+    right: 24px;
+    top: 35px;
+    text-align: left;
+    z-index: 9;
+
+    &-header {
+      padding: 10px 15px;
+      border-bottom: 1px solid $border-color;
+    }
+  }
+
+  &-container {
+    padding: 5px 0;
+  }
+
+  &-list {
+    padding: 5px 14px;
+    max-height: 240px;
+    overflow: auto;
+    margin: 2px;
+    width: 140px;
+  }
+}
+
+.listview {
+  display: contents;
+}
+
+.job-check {
+  width: max-content;
+}

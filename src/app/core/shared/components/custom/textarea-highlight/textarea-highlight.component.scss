@@ -1,0 +1,16 @@
+@import "./variables";
+
+.custom-textarea {
+  box-shadow: 0px 0px 5px 1px rgba($black, 0.12);
+  border-radius: 6px;
+  width: 700px;
+
+  table {
+    width: 100%;
+  }
+
+  &.input-container {
+    padding: 8px;
+    width: calc(700px - 16px);
+  }
+}

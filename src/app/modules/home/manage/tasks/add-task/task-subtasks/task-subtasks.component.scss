@@ -1,0 +1,17 @@
+.mat-table-wrapper {
+  max-height: calc(100vh - 140px);
+  height: auto;
+  overflow: auto;
+  overflow-x: hidden;
+  .mat-table {
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+    .mat-row {
+      &:hover {
+        box-shadow: none;
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+@import "./variables";
+
+.paginator {
+  &-wrapper {
+    margin-top: 19px;
+  }
+
+  &-container {
+    padding: 10px 25px;
+    position: fixed;
+    bottom: 0;
+    background-color: $white;
+    box-shadow: 0px -4px 6px 1px rgba($black, 0.05);
+    width: calc(100% - 150px);
+    left: 100px;
+    display: flex;
+    justify-content: space-between;
+    transition: all 0.2s;
+    z-index: 1;
+  }
+
+  &-pages-count {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    button.paginator-arrow {
+      padding: 0 8px;
+      min-width: auto;
+
+      &.paginator-first,
+      &.paginator-last {
+        padding: 0;
+      }
+    }
+
+    button {
+      padding: 0 12px;
+      min-width: auto;
+
+      &:hover:not(.previous-disabled):not(.next-disabled) {
+        color: $primary;
+      }
+
+      &.active {
+        border: 1px solid $primary;
+        padding: 3px 8px;
+        color: $primary;
+        line-height: initial;
+      }
+
+      &.last-count {
+        padding-left: 0;
+      }
+    }
+
+    span {
+      margin: 0 5px;
+
+      &.go-to-text {
+        border-left: 1px solid $black;
+        padding: 0 0 0 25px;
+        margin-left: 10px;
+      }
+    }
+  }
+
+  &-size {
+    display: flex;
+    align-items: center;
+  }
+
+  &-arrow {
+    img {
+      height: 13px;
+    }
+
+    &.previous-disabled,
+    &.next-disabled {
+      color: $lightgray;
+      cursor: text;
+    }
+  }
+}
+
+.pagination-toggle {
+  position: fixed;
+  z-index: 2;
+  bottom: 32px;
+  left: 50%;
+  margin-left: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  height: 30px;
+  width: 30px;
+  text-align: center;
+  transition: all 0.2s;
+  background-color: $white;
+  color: $primary;
+  box-shadow: 0 0 6px rgba($black, 0.25);
+  cursor: pointer;
+
+  .mat-icon {
+    line-height: 32px;
+  }
+
+  &:hover {
+    background-color: $primary;
+
+    .mat-icon {
+      color: $white;
+    }
+  }
+
+  &-stick-bottom {
+    bottom: -9px;
+  }
+}
+
+.show-pagination {
+  display: flex;
+}
+
+.hide-pagination {
+  display: none;
+}

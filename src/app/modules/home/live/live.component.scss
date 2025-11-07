@@ -1,0 +1,54 @@
+@import "variables";
+.mat-table-wrapper {
+  height: calc(100vh - 86px);
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+    .mat-row {
+      .mat-cell {
+        padding: 5px 12px;
+      }
+    }
+  }
+}
+
+.bdr-left {
+  border-right: 1px solid $gray-800;
+  padding-right: 20px;
+}
+
+.live-page {
+  .timelist-view {
+    .time-title {
+      .dot {
+        height: 8px;
+        width: 8px;
+        background-color: $success-100;
+        border-radius: 100%;
+        display: inline-block;
+      }
+      .mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 15px;
+        line-height: 20px;
+        color: $success-100;
+      }
+    }
+    .time-coment {
+      border-left: 1px solid $gray-300;
+      padding-left: 6px;
+      .mat-icon {
+        color: $primary;
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+        line-height: 18px;
+        padding-top: 5px;
+      }
+    }
+  }
+}

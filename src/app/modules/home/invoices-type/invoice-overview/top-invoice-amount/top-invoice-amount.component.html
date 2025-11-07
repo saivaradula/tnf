@@ -1,0 +1,64 @@
+<div class="hr-bottom">
+  <div class="d-flex align-items-center justify-space-between pb-1">
+    <p class="font-size-16 text-gray mb-0">Top 5 Clients by Invoice Amount</p>
+  </div>
+</div>
+<div
+  id="chart"
+  class="d-none"
+  *ngIf="
+    chartOptions &&
+    clientByInvoiceAmountData?.labels?.length !== 0 &&
+    clientByInvoiceAmountData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [labels]="chartOptions.labels!"
+    [responsive]="chartOptions.responsive!"
+    [fill]="chartOptions.fill!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [legend]="chartOptions.legend!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div>
+  <ejs-accumulationchart
+    id="invoice-amount"
+    class="cust-height"
+    align="center"
+    [legendSettings]="legendSettings"
+    [tooltip]="tooltip"
+    selectionMode="Point"
+    (load)="load($event)"
+    [enableBorderOnMouseMove]="false"
+  >
+    <e-accumulation-series-collection>
+      <e-accumulation-series
+        name="Revenue"
+        [palettes]="palette"
+        [dataSource]="data"
+        xName="x"
+        [startAngle]="startAngle"
+        yName="y"
+        [radius]="radius"
+        [innerRadius]="innerRadius"
+        [dataLabel]="dataLabel"
+      >
+      </e-accumulation-series>
+    </e-accumulation-series-collection>
+  </ejs-accumulationchart>
+</div>
+
+<div
+  class="norecord-chart d-none"
+  *ngIf="
+    clientByInvoiceAmountData?.labels?.length === 0 &&
+    clientByInvoiceAmountData?.series?.length === 0
+  "
+>
+  <img src="assets/images/pia-icon.svg" alt="Pie Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

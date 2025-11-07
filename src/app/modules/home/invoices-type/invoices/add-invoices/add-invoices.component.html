@@ -1,0 +1,483 @@
+<div class="d-flex h-100" *ngIf="!previewForm">
+  <app-side-list
+    [getModuleId]="moduleId"
+    (showSideListAction)="showSideListAction($event)"
+    (toggleSideList)="toggleSideList()"
+    [reloadSideList]="reloadSideList"
+  ></app-side-list>
+  <div
+    class="form"
+    [ngClass]="{
+      'hide-sidelist': istoggleSideList,
+      form: !isHideSideList,
+      'mb-4':
+        basicInfoDetails?.clientForm.dirty ||
+        basicInfoDetails?.invoiceForm.dirty ||
+        basicInfoDetails?.footerForm.dirty ||
+        basicInfoDetails?.discountForm.dirty ||
+        basicInfoDetails?.costForm.dirty ||
+        basicInfoDetails?.invoiceDetailArray.dirty ||
+        invoiceScheduleDetails?.scheduleForm.dirty ||
+        isReminderDirty
+    }"
+    *ngIf="!isShowSideListAction && !showClientEdit && !showInvoiceSettingsForm"
+  >
+    <div class="sidenav-body">
+      <div
+        class="sidenav-body-content"
+        *ngIf="
+          !showSendForm && !showRecordForm && !showReminderForm && !showNoteForm
+        "
+      >
+        <div class="mat-dialog-wrapper form-list-content p-0 mb-10">
+          <div class="main-contain">
+            <div class="sidenav-header">
+              <div class="d-flex align-items-center justify-space-between">
+                <h2>
+                  <span>
+                    {{ headerText }}
+                  </span>
+                </h2>
+                <div>
+                  <button
+                    mat-button
+                    class="header-text-close d-flex align-items-center"
+                    disableRipple
+                    (click)="onCloseClick()"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="alert-message" *ngIf="isViewMode">
+          <mat-icon class="material-icons-outlined">error_outline</mat-icon>
+          {{ commonNotificationText.invoiceViewOnlyMessage }}
+        </div>
+        <div class="alert-message" *ngIf="isRecurringEnded && !isViewMode">
+          <mat-icon class="material-icons-outlined">error_outline</mat-icon>
+          {{ commonNotificationText.recurringEnd }}
+        </div>
+
+        <div>
+          <div class="accordion-toggle">
+            <mat-icon
+              (click)="toggleAccordion(); accordion.openAll()"
+              *ngIf="isExpandAll"
+              >keyboard_double_arrow_down
+            </mat-icon>
+            <mat-icon
+              (click)="toggleAccordion(); accordion.closeAll()"
+              *ngIf="!isExpandAll"
+              >keyboard_double_arrow_up
+            </mat-icon>
+          </div>
+          <mat-accordion [multi]="true" [expanded]="true">
+            <mat-expansion-panel
+              [expanded]="true"
+              [ngClass]="isViewMode || isRecurringEnded ? 'is-readonly' : ''"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    class="text-primary"
+                    >description</mat-icon
+                  >
+                  <div class="d-flex flex-column">
+                    <span>Basic Info</span>
+                    <span
+                      *ngIf="invoiceId !== commonService.defaultGuidValue"
+                      class="font-size-14 text-gray"
+                      >Created :
+                      <span class="fw-normal">{{
+                        invoiceHistoryData?.createdOn | date : "dd-LLL-yyyy"
+                      }}</span></span
+                    >
+                  </div>
+                </mat-panel-title>
+                <button
+                  class="action-button mr-1 border-button"
+                  type="button"
+                  [disabled]="isRecurringEnded"
+                  mat-button
+                  disableRipple
+                  *ngIf="invoiceId !== commonService.defaultGuidValue"
+                  (click)="onInvoicePreview()"
+                  (click)="$event.stopPropagation()"
+                >
+                  Preview
+                </button>
+              </mat-expansion-panel-header>
+              <app-invoice-basic-info
+                [invoiceId]="invoiceId"
+                [triggerIsFormInvalid]="triggerIsFormInvalid"
+                [triggerEditInvoiceBasicInfoData]="
+                  triggerEditInvoiceBasicInfoData
+                "
+                (editClientClick)="editClient($event)"
+                (editInvoiceSettingClick)="editInvoiceSetting()"
+              ></app-invoice-basic-info>
+            </mat-expansion-panel>
+
+            <mat-expansion-panel
+              *ngIf="invoiceId !== commonService.defaultGuidValue"
+              [ngClass]="isRecurringEnded ? 'is-readonly' : ''"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon
+                    fontSet="material-icons-outlined"
+                    class="text-primary"
+                    >send</mat-icon
+                  >
+                  <div class="d-flex flex-column">
+                    <span>Schedule</span>
+                    <span
+                      class="font-size-14 text-gray"
+                      [ngClass]="
+                        invoiceId !== commonService.defaultGuidValue
+                          ? ''
+                          : 'hidden'
+                      "
+                      >Last Sent :
+                      <span class="fw-normal">
+                        {{
+                          invoiceHistoryData?.lastScheduleDate
+                            | date : "dd-LLL-yyyy"
+                        }}
+                      </span>
+                    </span>
+                  </div>
+                </mat-panel-title>
+                <button
+                  class="action-button mr-1 border-button"
+                  (click)="onSendClick()"
+                  type="button"
+                  [disabled]="isRecurringEnded"
+                  mat-button
+                  disableRipple
+                >
+                  Send
+                </button>
+              </mat-expansion-panel-header>
+              <app-invoice-schedule
+                [triggerEditInvoiceScheduleData]="
+                  triggerEditInvoiceScheduleData
+                "
+              >
+              </app-invoice-schedule>
+            </mat-expansion-panel>
+
+            <mat-expansion-panel
+              *ngIf="invoiceId !== defaultGuidValue"
+              [expanded]="true"
+              [ngClass]="isRecurringEnded ? 'is-readonly' : ''"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon class="text-primary">payment</mat-icon>
+                  <div class="d-flex flex-column">
+                    <span>Payment</span>
+                    <div *ngIf="invoiceId !== defaultGuidValue">
+                      <span class="mr-1 font-size-14 text-gray"
+                        >Total Due (GBP) :
+                        <span class="fw-normal"
+                          >£
+                          {{
+                            invoiceHistoryData?.amountDue | number : "1.2-2"
+                          }}</span
+                        ></span
+                      >
+                    </div>
+                  </div>
+                </mat-panel-title>
+                <button
+                  class="action-button border-button mr-1 h-40"
+                  (click)="onRecordPaymentClick()"
+                  type="button"
+                  [disabled]="isRecurringEnded"
+                  mat-button
+                  disableRipple
+                >
+                  Record Payment
+                </button>
+              </mat-expansion-panel-header>
+              <div class="pt-1 pl-1 pr-1">
+                <span class="mr-1 font-size-14 text-gray fw-bold"
+                  >Total Raised (GBP) :
+                  <span class="fw-normal"
+                    >£
+                    {{
+                      invoiceHistoryData?.totalAmount | number : "1.2-2"
+                    }}</span
+                  >
+                </span>
+                <span class="mr-1 font-size-14 text-gray fw-bold"
+                  >Total Received (GBP) :
+                  <span class="fw-normal"
+                    >£
+                    {{
+                      invoiceHistoryData?.receivedAmount | number : "1.2-2"
+                    }}</span
+                  >
+                </span>
+                <span class="font-size-14 text-gray fw-bold"
+                  >Last Received :
+                  <span class="fw-normal">{{
+                    invoiceHistoryData?.lastPaymentReceivedDate
+                      | date : "dd-LLL-yyyy"
+                  }}</span>
+                </span>
+              </div>
+              <app-invoice-payment
+                [invoiceId]="invoiceId"
+                (onEditClick)="editPaymentClick($event)"
+              ></app-invoice-payment>
+            </mat-expansion-panel>
+
+            <mat-expansion-panel
+              *ngIf="invoiceId !== defaultGuidValue"
+              [expanded]="true"
+              [ngClass]="isViewMode || isRecurringEnded ? 'is-readonly' : ''"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon class="text-primary">notifications_none</mat-icon>
+                  <div class="d-flex flex-column">
+                    <span>Reminder</span>
+                    <div
+                      *ngIf="invoiceId !== defaultGuidValue"
+                      class="d-flex align-items-center"
+                    >
+                      <span class="font-size-14 mr-1 text-gray"
+                        >Send Reminders
+                      </span>
+                      <ul
+                        class="reminders-payment"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <li
+                          *ngFor="let type of reminderTypeList; let i = index"
+                        >
+                          <mat-checkbox
+                            (change)="onReminderTypeChecked()"
+                            [(ngModel)]="type.isActive"
+                            [disabled]="isRecurringEnded"
+                            >{{ type.name }}
+                          </mat-checkbox>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </mat-panel-title>
+                <button
+                  class="action-button mr-1 border-button"
+                  (click)="onReminderClick()"
+                  [disabled]="isRecurringEnded"
+                  type="button"
+                  mat-button
+                  disableRipple
+                >
+                  Send Reminder
+                </button>
+              </mat-expansion-panel-header>
+            </mat-expansion-panel>
+
+            <mat-expansion-panel
+              *ngIf="invoiceId !== defaultGuidValue"
+              [expanded]="true"
+              [ngClass]="isViewMode || isRecurring ? 'is-readonly' : ''"
+            >
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon class="text-primary">timeline</mat-icon> Activity
+                </mat-panel-title>
+                <button
+                  class="action-button border-button mr-1"
+                  (click)="onAddNoteClick()"
+                  type="button"
+                  [disabled]="isRecurringEnded"
+                  mat-button
+                  disableRipple
+                >
+                  Add Notes
+                </button>
+              </mat-expansion-panel-header>
+              <app-activity-details
+                [getModuleId]="moduleId"
+                [triggerLoadTimeLineData]="triggerLoadTimeLineData"
+              >
+              </app-activity-details>
+            </mat-expansion-panel>
+          </mat-accordion>
+        </div>
+      </div>
+      <div class="send" *ngIf="showSendForm">
+        <app-send-email
+          [getModuleId]="moduleId"
+          [universalId]="invoiceId"
+          (onCloseClick)="onSendEmailCloseClick()"
+        ></app-send-email>
+      </div>
+      <div class="record" *ngIf="showRecordForm">
+        <app-record-payment
+          [invoiceId]="invoiceId"
+          [triggerInvoiceRecordPaymentData]="triggerInvoiceRecordPaymentData"
+          (onCloseClick)="onRecordPaymentCloseClick()"
+          (triggerInvoiceRecentHistory)="getInvoiceRecentHistory()"
+        >
+        </app-record-payment>
+      </div>
+      <div class="send" *ngIf="showReminderForm">
+        <app-send-reminder
+          [invoiceId]="invoiceId"
+          (onCloseClick)="onReminderCloseClick()"
+        ></app-send-reminder>
+      </div>
+      <div class="record" *ngIf="showNoteForm">
+        <app-notes
+          [getModuleId]="moduleId"
+          [universalId]="invoiceId"
+          (onCloseClick)="onNoteCloseClick()"
+        ></app-notes>
+      </div>
+    </div>
+    <app-buttons
+      *ngIf="
+        (basicInfoDetails?.clientForm.dirty ||
+          basicInfoDetails?.invoiceForm.dirty ||
+          basicInfoDetails?.footerForm.dirty ||
+          basicInfoDetails?.discountForm.dirty ||
+          basicInfoDetails?.costForm.dirty ||
+          basicInfoDetails?.invoiceDetailArray.dirty ||
+          invoiceScheduleDetails?.scheduleForm.dirty ||
+          isReminderDirty) &&
+        !showNoteForm &&
+        !showSendForm &&
+        !showRecordForm &&
+        !showReminderForm
+      "
+      [getModuleId]="moduleId"
+      (triggerOnSaveClick)="onSave($event.isExit)"
+      (triggerOnCancelClick)="onCancel(true)"
+    >
+    </app-buttons>
+  </div>
+  <div
+    class="form mb-4"
+    [ngClass]="[istoggleSideList ? 'hide-sidelist' : '']"
+    *ngIf="showClientEdit"
+  >
+    <div>
+      <div class="back-button-wrapper sidenav-body-content pb-0">
+        <button
+          class="back-button"
+          mat-button
+          disableRipple
+          (click)="onBackLinkClick()"
+        >
+          <mat-icon fontSet="material-icons-outlined"
+            >arrow_circle_left</mat-icon
+          ><span class="hyperlink">Back to Invoice</span>
+        </button>
+      </div>
+      <div class="mb-1 inner-invoice-info">
+        <app-add-client
+          [isFromInvoice]="true"
+          [triggerEditClientData]="triggerEditClientData"
+          [triggerSaveClient]="triggerSaveClient"
+          [triggerCancelClient]="triggerCancelClient"
+        >
+        </app-add-client>
+      </div>
+      <div class="action-wrapper">
+        <div class="sidenav-body-content">
+          <button
+            class="action-button primary-button mr-1"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onSaveClient()"
+          >
+            Save
+          </button>
+          <button
+            class="action-button secondary-button"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onCancelClient()"
+          >
+            Cancel Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="form mb-4"
+    [ngClass]="[istoggleSideList ? 'hide-sidelist' : '']"
+    *ngIf="showInvoiceSettingsForm"
+  >
+    <div>
+      <div class="back-button-wrapper sidenav-body-content pb-0">
+        <button
+          class="back-button"
+          mat-button
+          disableRipple
+          *ngIf="!invoiceSettingDetails?.showPaymentDue"
+          (click)="onBackLinkClick()"
+        >
+          <mat-icon fontSet="material-icons-outlined"
+            >arrow_circle_left</mat-icon
+          ><span class="hyperlink">Back to Invoice</span>
+        </button>
+      </div>
+      <div class="mb-1">
+        <app-invoices-settings
+          [triggerEditInvoiceSettingData]="triggerEditInvoiceSettingData"
+          [triggerSaveInvoiceSetting]="triggerSaveInvoiceSetting"
+          [triggerCancelInvoiceSetting]="triggerCancelInvoiceSetting"
+        ></app-invoices-settings>
+      </div>
+      <div
+        class="action-wrapper"
+        *ngIf="!invoiceSettingDetails?.showPaymentDue"
+      >
+        <div class="sidenav-body-content">
+          <button
+            class="action-button primary-button mr-1"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onSaveInvoiceSetting()"
+          >
+            Save
+          </button>
+          <button
+            class="action-button secondary-button"
+            type="button"
+            mat-button
+            disableRipple
+            (click)="onCancelInvoiceSetting()"
+          >
+            Cancel Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="main-list" *ngIf="previewForm">
+  <app-preview
+    [moduleId]="moduleId"
+    [universalId]="invoiceId"
+    (triggerCloseClick)="onPreviewCloseClick()"
+    (triggerSendClick)="onPreviewSendClick($event)"
+  ></app-preview>
+</div>
+
+<app-custom-notifications></app-custom-notifications>

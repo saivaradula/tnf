@@ -1,0 +1,24 @@
+<div
+  class="cust-bar-chart"
+  id="chart"
+  *ngIf="chartOptions && tasksTimelog?.length !== 0"
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [xaxis]="chartOptions.xaxis!"
+    [stroke]="chartOptions.stroke!"
+    [fill]="chartOptions.fill!"
+    [title]="chartOptions.title!"
+    [legend]="chartOptions.legend!"
+    [grid]="chartOptions.grid!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div class="norecord-chart" *ngIf="tasksTimelog?.length === 0">
+  <img src="assets/images/column-icon.svg" alt="Column Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

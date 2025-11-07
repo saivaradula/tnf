@@ -1,0 +1,31 @@
+<div
+  class="working-chart"
+  id="chart"
+  *ngIf="
+    chartOptions &&
+    workingChartData?.labels?.length !== 0 &&
+    workingChartData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [labels]="chartOptions.labels!"
+    [responsive]="chartOptions.responsive!"
+    [fill]="chartOptions.fill!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [legend]="chartOptions.legend!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div
+  class="norecord-chart"
+  *ngIf="
+    workingChartData?.labels?.length === 0 &&
+    workingChartData?.series?.length === 0
+  "
+>
+  <img src="assets/images/pia-icon.svg" alt="Pie Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

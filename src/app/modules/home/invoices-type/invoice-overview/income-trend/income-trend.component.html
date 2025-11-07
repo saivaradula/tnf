@@ -1,0 +1,82 @@
+<div class="d-flex align-items-center justify-space-between hr-bottom pb-1">
+  <p class="font-size-16 text-gray mb-0">Income Trend</p>
+</div>
+
+<div
+  class="d-none"
+  id="chart"
+  *ngIf="
+    chartOptions &&
+    invoiceIncomeTrendData?.categories?.length !== 0 &&
+    invoiceIncomeTrendData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [xaxis]="chartOptions.xaxis!"
+    [stroke]="chartOptions.stroke!"
+    [tooltip]="chartOptions.tooltip!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [legend]="chartOptions.legend!"
+    [markers]="chartOptions.markers!"
+    [grid]="chartOptions.grid!"
+    [yaxis]="chartOptions.yaxis!"
+    [title]="chartOptions.title!"
+    [fill]="chartOptions.fill!"
+    [colors]="chartOptions?.colors!"
+  ></apx-chart>
+</div>
+
+<div class="cust-height mt-1">
+  <ejs-chart
+    style="display: block"
+    [chartArea]="chartArea"
+    [width]="width"
+    align="center"
+    id="chartcontainer"
+    [primaryXAxis]="primaryXAxis"
+    [primaryYAxis]="primaryYAxis"
+    [tooltip]="tooltip"
+    (load)="load($event)"
+    [legendSettings]="legend"
+  >
+    <e-series-collection>
+      <e-series
+        [dataSource]="data"
+        type="StackingLine"
+        xName="x"
+        yName="y"
+        name="Invoiced"
+        width="2"
+        [marker]="marker"
+        opacity="1"
+        fill="#7B76D3"
+      >
+      </e-series>
+      <e-series
+        [dataSource]="data1"
+        type="StackingLine"
+        xName="x"
+        yName="y"
+        name="Received"
+        width="2"
+        [marker]="marker1"
+        opacity="1"
+        fill="#F2816F"
+      >
+      </e-series>
+    </e-series-collection>
+  </ejs-chart>
+</div>
+
+<div
+  class="norecord-chart d-none"
+  *ngIf="
+    invoiceIncomeTrendData?.categories?.length === 0 &&
+    invoiceIncomeTrendData?.series?.length === 0
+  "
+>
+  <img src="assets/images/line-icon.svg" alt="Line Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

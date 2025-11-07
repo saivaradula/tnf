@@ -1,0 +1,45 @@
+@import "variables";
+.mat-table-wrapper {
+  overflow-x: scroll !important;
+  .mat-table {
+    table-layout: inherit;
+    tr {
+      th,
+      td {
+        padding: 0 8px;
+      }
+    }
+  }
+  height: calc(100vh - 130px);
+  &-pagination {
+    height: calc(100vh - 190px);
+  }
+  &-full {
+    height: calc(100vh - 256px);
+  }
+  &-import {
+    height: calc(100vh - 415px);
+  }
+}
+
+.onelineclamp {
+  max-width: 100px;
+  min-width: 100%;
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}
+
+.hide-summery {
+  .mat-table-wrapper {
+    height: calc(100vh - 267px);
+    &-pagination {
+      height: calc(100vh - 349px);
+    }
+    &-full {
+      height: calc(100vh - 389px);
+    }
+  }
+}

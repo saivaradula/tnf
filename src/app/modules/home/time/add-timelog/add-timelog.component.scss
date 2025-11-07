@@ -1,0 +1,25 @@
+@import "variables";
+.mat-table-wrapper {
+  max-height: calc(100vh - 368px);
+  height: auto;
+  table {
+    width: auto;
+    min-width: 100%;
+  }
+}
+.sidenav-header {
+  border-bottom: 1px solid $gray-700;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+}
+.group-header {
+  position: sticky;
+  top: 0;
+  padding: 5px;
+  z-index: 1;
+}
+
+.scrollable-content {
+  max-height: 120px;
+  overflow-y: auto;
+}

@@ -1,0 +1,22 @@
+@import "variables";
+.sidenav-header {
+  border-bottom: 1px solid $gray-700;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.sidenav-body {
+  overflow: auto;
+  height: calc(100vh - 185px);
+  padding-right: 10px;
+  padding-left: 5px;
+}
+
+input[type="file"] {
+  position: absolute;
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  z-index: -1;
+}

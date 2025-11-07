@@ -1,0 +1,64 @@
+<div class="hr-bottom">
+  <div class="d-flex align-items-center justify-space-between gap-15 pb-1">
+    <p class="font-size-16 text-gray mb-0">Payment Methods</p>
+  </div>
+</div>
+<div
+  class="d-none"
+  id="chart"
+  *ngIf="
+    chartOptions &&
+    paymentStatusData?.labels?.length !== 0 &&
+    paymentStatusData?.series?.length !== 0
+  "
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [labels]="chartOptions.labels!"
+    [responsive]="chartOptions.responsive!"
+    [fill]="chartOptions.fill!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [legend]="chartOptions.legend!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div>
+  <ejs-accumulationchart
+    id="payment-method"
+    class="cust-height"
+    align="center"
+    [legendSettings]="legendSettings"
+    [tooltip]="tooltip"
+    selectionMode="Point"
+    (load)="load($event)"
+    [enableBorderOnMouseMove]="false"
+  >
+    <e-accumulation-series-collection>
+      <e-accumulation-series
+        name="Revenue"
+        [dataSource]="data"
+        xName="x"
+        [startAngle]="startAngle"
+        yName="y"
+        [radius]="radius"
+        [innerRadius]="innerRadius"
+        [dataLabel]="dataLabel"
+        [palettes]="palette"
+      >
+      </e-accumulation-series>
+    </e-accumulation-series-collection>
+  </ejs-accumulationchart>
+</div>
+
+<div
+  class="norecord-chart d-none"
+  *ngIf="
+    paymentStatusData?.labels?.length === 0 &&
+    paymentStatusData?.series?.length === 0
+  "
+>
+  <img src="assets/images/pia-icon.svg" alt="Pie Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

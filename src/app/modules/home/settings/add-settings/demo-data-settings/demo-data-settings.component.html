@@ -1,0 +1,96 @@
+<div class="sidenav-body-content data-content">
+  <div>
+    <div class="sample-text">
+      <p>You can add or remove the demo data whenever you wish.</p>
+    </div>
+
+    <div>
+      <div class="accordion-toggle">
+        <mat-icon
+          (click)="toggleAccordion(); accordion.openAll()"
+          *ngIf="isExpandAll"
+          >keyboard_double_arrow_down
+        </mat-icon>
+        <mat-icon
+          (click)="toggleAccordion(); accordion.closeAll()"
+          *ngIf="!isExpandAll"
+          >keyboard_double_arrow_up
+        </mat-icon>
+      </div>
+      <mat-accordion [multi]="true">
+        <mat-expansion-panel [expanded]="false">
+          <mat-expansion-panel-header>
+            <mat-panel-title> Manage </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div class="sidenav-body-content pt-0">
+            <app-manage-demo-data></app-manage-demo-data>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="false">
+          <mat-expansion-panel-header>
+            <mat-panel-title> Expenses </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div class="sidenav-body-content pt-0">
+            <app-expenses-demo-data></app-expenses-demo-data>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="false">
+          <mat-expansion-panel-header>
+            <mat-panel-title> Fees </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div class="sidenav-body-content pt-0">
+            <app-fees-demo-data></app-fees-demo-data>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="false">
+          <mat-expansion-panel-header>
+            <mat-panel-title> Jobs </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div class="sidenav-body-content pt-0">
+            <app-jobs-demo-data></app-jobs-demo-data>
+          </div>
+        </mat-expansion-panel>
+        <mat-expansion-panel [expanded]="false">
+          <mat-expansion-panel-header>
+            <mat-panel-title> Time </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div class="sidenav-body-content pt-0">
+            <app-time-demo-data></app-time-demo-data>
+          </div>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </div>
+  </div>
+</div>
+<div class="action-wrapper wp-100">
+  <div class="sidenav-body-content">
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      (click)="onAddRemoveClick()"
+      disableRipple
+      *ngIf="!isAddDemoData"
+    >
+      Remove Demo Data
+    </button>
+    <button
+      class="action-button primary-button mr-1"
+      type="button"
+      mat-button
+      (click)="onAddRemoveClick()"
+      disableRipple
+      *ngIf="isAddDemoData"
+    >
+      Add Demo Data
+    </button>
+  </div>
+</div>
+
+<div class="comingsoon d-none">
+  <div class="text-align-center">
+    <img src="assets/images/comingsoon.svg" class="mr-1" alt="Coming Soon" />
+    <h2>Coming Soon!</h2>
+    <p>This page is presently being built diligently by us.</p>
+  </div>
+</div>

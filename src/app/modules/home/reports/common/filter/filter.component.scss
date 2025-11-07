@@ -1,0 +1,20 @@
+@import "variables";
+.mat-dialog-wrapper {
+  form {
+    // height: calc(100vh - 150px);
+  }
+}
+
+.sidenav-body-content {
+  height: calc(100vh - 30px);
+  .contact-button {
+    position: absolute;
+    bottom: 0;
+    background-color: $white;
+    padding: 15px 20px;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    box-shadow: 0 -4px 6px 1px #0000000d;
+  }
+}

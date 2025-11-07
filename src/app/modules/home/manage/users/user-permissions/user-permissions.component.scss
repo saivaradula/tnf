@@ -1,0 +1,24 @@
+.permission-details {
+  width: 560px;
+  mat-dialog-content {
+    overflow: hidden;
+    max-height: 88vh;
+  }
+  .mat-table-wrapper {
+    max-height: calc(100vh - 230px);
+    height: auto;
+    .mat-table {
+      .mat-row:hover {
+        box-shadow: none;
+      }
+    }
+  }
+  .reset-btn {
+    .mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+      line-height: 20px;
+    }
+  }
+}

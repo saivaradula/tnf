@@ -1,0 +1,21 @@
+@import "variables";
+.mat-table-wrapper {
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+  overflow-x: hidden;
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+  }
+}
+
+form {
+  .mat-form-field {
+    width: 260px;
+    margin-left: 0;
+    margin-right: 10px;
+  }
+}

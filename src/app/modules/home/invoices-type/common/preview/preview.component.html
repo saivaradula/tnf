@@ -1,0 +1,42 @@
+<div class="mat-dialog-wrapper form-list-content">
+  <div class="main-contain">
+    <div class="sidenav-header">
+      <div class="d-flex align-items-center justify-space-between">
+        <h2>
+          <span> Preview {{ module }}</span>
+        </h2>
+        <div (click)="onCloseClick()">
+          <mat-icon class="close">close</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div [innerHTML]="templateBody | safeHtml"></div>
+</div>
+
+<div class="action-wrapper">
+  <div class="sidenav-body-content">
+    <div class="d-flex">
+      <button
+        class="action-button primary-button mr-1"
+        type="button"
+        mat-button
+        disableRipple
+        (click)="onSend()"
+      >
+        Send
+      </button>
+      <button
+        class="action-button secondary-button"
+        type="button"
+        (click)="onCloseClick()"
+        mat-button
+        disableRipple
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+<app-custom-notifications></app-custom-notifications>

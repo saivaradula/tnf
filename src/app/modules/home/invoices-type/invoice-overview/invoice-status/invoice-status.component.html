@@ -1,0 +1,29 @@
+<div class="hr-bottom">
+  <div class="d-flex align-items-center justify-space-between gap-15 pb-1">
+    <p class="font-size-16 text-gray mb-0">Invoice Status</p>
+  </div>
+</div>
+<div
+  id="chart"
+  class="cust-bar-chart"
+  *ngIf="chartOptions && invoiceCountByStatus?.length !== 0"
+>
+  <apx-chart
+    [series]="chartOptions.series!"
+    [chart]="chartOptions.chart!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [xaxis]="chartOptions.xaxis!"
+    [stroke]="chartOptions.stroke!"
+    [fill]="chartOptions.fill!"
+    [title]="chartOptions.title!"
+    [legend]="chartOptions.legend!"
+    [grid]="chartOptions.grid!"
+    [tooltip]="chartOptions.tooltip!"
+  ></apx-chart>
+</div>
+
+<div class="norecord-chart" *ngIf="invoiceCountByStatus?.length === 0">
+  <img src="assets/images/column-icon.svg" alt="Column Chart" />
+  <p class="pt-10">No data available yet!</p>
+</div>

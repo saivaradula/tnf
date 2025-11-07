@@ -1,0 +1,11 @@
+@import "variables";
+.content-body {
+  .mat-table-wrapper {
+    max-height: calc(100vh - 220px);
+    height: auto;
+  }
+}
+.onelineclamp {
+  max-width: 100px;
+  min-width: 100%;
+}

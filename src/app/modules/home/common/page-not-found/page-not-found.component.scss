@@ -1,0 +1,62 @@
+@import "variables";
+@import "mixins";
+
+.error {
+  &-text {
+    font-size: 40vmin;
+    font-weight: 500;
+    color: $primary;
+  }
+
+  &-content {
+    height: 100vh;
+  }
+}
+
+.cog-wheel1 {
+  -webkit-animation: rotate 5s normal linear infinite;
+  animation: rotate 5s normal linear infinite;
+
+  .mat-icon {
+    @include icon-style(40vmin, $primary-200);
+  }
+}
+
+.first-four {
+  position: relative;
+  left: 10vmin;
+}
+
+.second-four {
+  position: relative;
+  top: -6vmin;
+  left: -10vmin;
+  z-index: -1;
+}
+
+@keyframes rotate {
+  0% {
+    -webkit-transform: rotate3d(0, 0, 1, 0deg);
+    transform: rotate3d(0, 0, 1, 0deg);
+  }
+
+  25% {
+    -webkit-transform: rotate3d(0, 0, 1, 90deg);
+    transform: rotate3d(0, 0, 1, 90deg);
+  }
+
+  50% {
+    -webkit-transform: rotate3d(0, 0, 1, 180deg);
+    transform: rotate3d(0, 0, 1, 180deg);
+  }
+
+  75% {
+    -webkit-transform: rotate3d(0, 0, 1, 270deg);
+    transform: rotate3d(0, 0, 1, 270deg);
+  }
+
+  100% {
+    -webkit-transform: rotate3d(0, 0, 1, 360deg);
+    transform: rotate3d(0, 0, 1, 360deg);
+  }
+}

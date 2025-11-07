@@ -1,0 +1,112 @@
+<div class="mat-dialog-wrapper form-list-content p-0">
+  <div class="main-contain">
+    <div class="sidenav-header">
+      <div class="d-flex align-items-center justify-space-between">
+        <h2>
+          <span>Speak to Our Sales Team</span>
+        </h2>
+        <div>
+          <mat-icon class="close" (click)="onCloseClick()">close</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+  <form class="mt-1" [formGroup]="sendForm">
+    <div>
+      <div class="form-field">
+        <p>Customer ID</p>
+        <mat-form-field
+          [ngClass]="{
+            'is-invalid': isFormSubmitted && getFormControls.customerId.errors
+          }"
+        >
+          <input
+            matInput
+            formControlName="customerId"
+            autocomplete="off"
+            required
+          />
+        </mat-form-field>
+      </div>
+      <div class="form-field">
+        <p>Customer name</p>
+        <mat-form-field
+          [ngClass]="{
+            'is-invalid': isFormSubmitted && getFormControls.customerName.errors
+          }"
+        >
+          <input
+            matInput
+            formControlName="customerName"
+            autocomplete="off"
+            required
+          />
+        </mat-form-field>
+      </div>
+      <div class="form-field">
+        <p>Module name</p>
+        <mat-form-field
+          [ngClass]="{
+            'is-invalid': isFormSubmitted && getFormControls.moduleName.errors
+          }"
+        >
+          <input
+            matInput
+            formControlName="moduleName"
+            autocomplete="off"
+            required
+          />
+        </mat-form-field>
+      </div>
+      <div class="form-field">
+        <p>Email ID</p>
+        <mat-form-field
+          [ngClass]="{
+            'is-invalid': isFormSubmitted && getFormControls.emailId.errors
+          }"
+        >
+          <input
+            matInput
+            formControlName="emailId"
+            autocomplete="off"
+            required
+          />
+        </mat-form-field>
+      </div>
+      <div class="form-field">
+        <p>Phone number</p>
+        <mat-form-field
+          [ngClass]="{
+            'is-invalid': isFormSubmitted && getFormControls.phoneNo.errors
+          }"
+        >
+          <input
+            matInput
+            formControlName="phoneNo"
+            autocomplete="off"
+            maxlength="10"
+            numbersOnly
+            required
+          />
+        </mat-form-field>
+      </div>
+      <div class="form-field textarea">
+        <p>Message</p>
+        <mat-form-field
+          [ngClass]="{
+            'is-invalid': isFormSubmitted && getFormControls.message.errors
+          }"
+        >
+          <textarea
+            matInput
+            formControlName="message"
+            autocomplete="off"
+            maxlength="500"
+          ></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+  </form>
+</div>
+
+<app-custom-notifications></app-custom-notifications>

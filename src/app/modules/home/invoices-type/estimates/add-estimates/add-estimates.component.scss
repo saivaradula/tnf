@@ -1,0 +1,64 @@
+@import "variables";
+
+.status-button {
+  .mat-icon {
+    color: $primary;
+  }
+
+  .primary-button {
+    box-shadow: none;
+
+    .mat-icon {
+      color: $white;
+      animation: mover 0.8s infinite alternate;
+      &.decline-icon {
+        animation: decline 0.8s infinite alternate;
+      }
+    }
+
+    &:hover {
+      .mat-icon {
+        color: $primary;
+      }
+    }
+  }
+}
+
+@-webkit-keyframes mover {
+  0% {
+    transform: rotate(0) translate(0);
+  }
+
+  100% {
+    transform: rotate(-5deg) translate(0px, -3px);
+  }
+}
+
+@keyframes mover {
+  0% {
+    transform: rotate(0) translate(0);
+  }
+
+  100% {
+    transform: rotate(-5deg) translate(0px, -3px);
+  }
+}
+@-webkit-keyframes decline {
+  0% {
+    transform: rotate(0) translate(0);
+  }
+
+  100% {
+    transform: rotate(5deg) translate(0px, -3px);
+  }
+}
+
+@keyframes decline {
+  0% {
+    transform: rotate(0) translate(0);
+  }
+
+  100% {
+    transform: rotate(5deg) translate(0px, -3px);
+  }
+}

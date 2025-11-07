@@ -1,0 +1,21 @@
+@import "variables";
+
+:host {
+  flex: 1;
+}
+
+.add-type {
+  .sidenav-body {
+    .form-field {
+      &.checkbox {
+        margin-bottom: 6px;
+      }
+    }
+  }
+}
+
+.is-readonly {
+  .form-field {
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,36 @@
+:host {
+  flex: 1;
+}
+
+.timesheet-popup {
+  .sidenav-body-content {
+    overflow: auto;
+    height: calc(100vh - 70px);
+    &-full {
+      height: calc(100vh - 144px);
+    }
+  }
+}
+
+.mat-table-wrapper {
+  height: calc(100vh - 70px);
+
+  &-full {
+    height: calc(100vh - 144px);
+  }
+  .mat-table {
+    .mat-header-cell,
+    .mat-footer-cell,
+    .mat-cell {
+      text-align: center;
+
+      &:first-child {
+        text-align: left !important;
+      }
+
+      &:last-child {
+        display: none;
+      }
+    }
+  }
+}

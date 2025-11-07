@@ -1,0 +1,33 @@
+@import "variables";
+
+.side-list-actions {
+  .sidenav-body-content {
+    overflow: auto;
+    height: calc(100vh - 70px);
+  }
+}
+
+.timesheet-popup {
+  .mat-table-wrapper {
+    height: calc(100vh - 145px);
+    .mat-table {
+      table-layout: inherit;
+      .onelineclamp {
+        max-width: 150px;
+        min-width: 100%;
+      }
+    }
+    .mat-header-cell,
+    .mat-footer-cell,
+    .mat-cell {
+      &:first-child {
+        text-align: left !important;
+        white-space: nowrap;
+      }
+    }
+
+    .mat-column-Close {
+      display: none;
+    }
+  }
+}

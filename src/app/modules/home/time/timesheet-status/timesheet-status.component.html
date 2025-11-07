@@ -1,0 +1,632 @@
+<div class="d-flex h-100">
+  <app-side-list
+    *ngIf="!isRegularUser ? showOverview : null"
+    [getModuleId]="moduleId"
+    (showSideListAction)="showSideListAction($event)"
+    (toggleSideList)="toggleSideList()"
+    [reloadSideList]="reloadSideList"
+    (triggerTimeOverviewData)="updateTimeOverviewData($event)"
+    [userIdToTimeOverview]="userIdToTimeOverview"
+    [triggerTimelogOverviewData]="triggerTimelogOverviewData"
+  ></app-side-list>
+  <div
+    class="content-main-box form"
+    [ngClass]="{
+      'hide-sidelist': istoggleSideList,
+      form: !isHideSideList,
+      'mb-4': totalSelectedRecords > 0 && !showOverview && !showFooterButton
+    }"
+    *ngIf="!isShowSideListAction"
+  >
+    <div class="sidenav-body">
+      <div class="sidenav-body-content" *ngIf="!showOverview">
+        <div>
+          <div class="content-header">
+            <div class="content-header-input">
+              <mat-form-field appearance="fill" class="search-field">
+                <input
+                  matInput
+                  placeholder="Search"
+                  autocomplete="off"
+                  (keyup)="onSearch($event)"
+                />
+                <mat-icon>search</mat-icon>
+              </mat-form-field>
+              <ng-select
+                panelClass="myPanelClass"
+                class="w-120"
+                [disableOptionCentering]="true"
+                #selectedType
+                (focus)="selectedType.open()"
+                (valueChange)="selectedType.close()"
+                [(ngModel)]="selectedTypeId"
+                (change)="onTypeChange($event)"
+              >
+                <ng-option
+                  *ngFor="let type of timelogTypeList"
+                  [value]="type.value"
+                >
+                  {{ type.name }}
+                </ng-option>
+              </ng-select>
+              <mat-form-field
+                appearance="fill"
+                class="w-150"
+                *ngIf="!isRegularUser"
+              >
+                <mat-select
+                  panelClass="checkPanelClass"
+                  [disableOptionCentering]="true"
+                  [(ngModel)]="selectedUserIds"
+                  [ngModelOptions]="{ standalone: true }"
+                  multiple
+                  placeholder="Users"
+                  (selectionChange)="onUserSelectionChange()"
+                >
+                  <mat-select-trigger class="trigger">
+                    Users ({{ selectedUserIds.length }})
+                  </mat-select-trigger>
+                  <mat-option
+                    *ngFor="let user of userList"
+                    [value]="user.universalId"
+                    title="{{ user.name }}"
+                    >{{ user.name }}</mat-option
+                  >
+                </mat-select>
+              </mat-form-field>
+              <form [formGroup]="timesheetForm">
+                <mat-form-field (click)="picker.open()">
+                  <mat-date-range-input [rangePicker]="picker">
+                    <input
+                      matStartDate
+                      matInput
+                      [value]="startDate.value"
+                      formControlName="start"
+                      #start
+                      readonly
+                    />
+                    <input
+                      matEndDate
+                      matInput
+                      [value]="endDate.value"
+                      formControlName="end"
+                      #end
+                      readonly
+                      (dateChange)="dateRangeChange(start.value, end.value)"
+                    />
+                  </mat-date-range-input>
+                  <mat-datepicker-toggle
+                    matPrefix
+                    [for]="picker"
+                  ></mat-datepicker-toggle>
+                  <mat-date-range-picker #picker></mat-date-range-picker>
+                  <div class="mar-daterange-arrow">
+                    <button
+                      (click)="lessWeek($event)"
+                      type="button"
+                      disableRipple
+                    >
+                      <mat-icon>keyboard_arrow_left</mat-icon>
+                    </button>
+                    <button
+                      (click)="addWeek($event)"
+                      type="button"
+                      disableRipple
+                    >
+                      <mat-icon>keyboard_arrow_right</mat-icon>
+                    </button>
+                  </div>
+                </mat-form-field>
+              </form>
+              <a
+                class="hyperlink"
+                href="javascript:void(0)"
+                (click)="setDateToToday()"
+                >Today</a
+              >
+            </div>
+            <div class="content-right-button">
+              <div class="sidenav-content">
+                <div class="toolbar">
+                  <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu
+                    #menu="matMenu"
+                    class="action-menu more-menu"
+                    xPosition="before"
+                  >
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="
+                        moduleId === modules.TimeUnsubmitted && !isRegularUser
+                      "
+                      (click)="onEmailClick()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >email</mat-icon
+                      >Send Reminder
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="moduleId === modules.TimeUnsubmitted"
+                      (click)="onSubmitClick()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >check_circle</mat-icon
+                      >Submit for Approval
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="moduleId === modules.TimePFA && !isRegularUser"
+                      (click)="onApproveClick()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >check_circle</mat-icon
+                      >Approve
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="moduleId === modules.TimePFA && !isRegularUser"
+                      (click)="onRejectClick()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >playlist_remove</mat-icon
+                      >Reject
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="moduleId === modules.TimePFA && !isRegularUser"
+                      (click)="onSendNoteClick()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >edit_note</mat-icon
+                      >Send note
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="
+                        moduleId === modules.TimeApproved && !isRegularUser
+                      "
+                      (click)="onWithdrawApproval()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >drive_file_move_rtl</mat-icon
+                      >Withdraw Approval
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      *ngIf="
+                        moduleId === modules.TimeRejected && !isRegularUser
+                      "
+                      (click)="onWithdrawRejection()"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >assignment_returned</mat-icon
+                      >Withdraw Rejection
+                    </button>
+                    <button mat-menu-item disableRipple (click)="printClick()">
+                      <mat-icon fontSet="material-icons-outlined"
+                        >print</mat-icon
+                      >Print
+                    </button>
+
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      (click)="export(exportType.Excel, false)"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >border_all</mat-icon
+                      >Export to Excel
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      (click)="export(exportType.CSV, false)"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >description</mat-icon
+                      >Export to CSV
+                    </button>
+                    <button
+                      mat-menu-item
+                      disableRipple
+                      (click)="export(exportType.PDF, false)"
+                    >
+                      <mat-icon fontSet="material-icons-outlined"
+                        >picture_as_pdf</mat-icon
+                      >Export to PDF
+                    </button>
+                  </mat-menu>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="content-body">
+            <div class="sidenav-content-body pt-0 pb-0">
+              <div
+                class="mat-table-wrapper"
+                [ngClass]="[
+                  totalSelectedRecords > 0 ? 'mat-table-wrapper-full' : ''
+                ]"
+                *ngIf="selectedTypeId === timelogTypes.ByUser"
+              >
+                <table
+                  mat-table
+                  [dataSource]="timelogByUserDataSource"
+                  matSort
+                  (matSortChange)="sorting(sort.active, sort.direction)"
+                  aria-describedby="Timelog by User Table"
+                >
+                  <ng-container matColumnDef="fullName">
+                    <th
+                      mat-header-cell
+                      mat-sort-header
+                      *matHeaderCellDef
+                      class="w-270"
+                    >
+                      <div class="d-flex align-items-center gap-10">
+                        <div (click)="$event.stopPropagation()">
+                          <button mat-button (click)="toggleAllClick()">
+                            <mat-icon class="mat-icon-rtl-mirror">
+                              {{
+                                toggleAll
+                                  ? "keyboard_arrow_down"
+                                  : "keyboard_arrow_right"
+                              }}
+                            </mat-icon>
+                          </button>
+                        </div>
+                        <div>
+                          <mat-checkbox
+                            [(ngModel)]="isAllSelected"
+                            (change)="selectAll($event)"
+                            (click)="$event.stopPropagation()"
+                          ></mat-checkbox>
+                          <span [style.paddingLeft.px]="0"> User </span>
+                        </div>
+                      </div>
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      <div class="d-flex align-items-center gap-10 timedata">
+                        <button
+                          mat-button
+                          [style.visibility]="!data.expandable ? 'hidden' : ''"
+                          [style.marginLeft.px]="data.level * 32"
+                          (click)="treeControlByUser.toggle(data)"
+                        >
+                          <mat-icon class="mat-icon-rtl-mirror">
+                            {{
+                              treeControlByUser.isExpanded(data)
+                                ? "keyboard_arrow_down"
+                                : "keyboard_arrow_right"
+                            }}
+                          </mat-icon>
+                        </button>
+                        <mat-checkbox
+                          [(ngModel)]="data.isSelected"
+                          (change)="onCheckBoxSelected(data)"
+                        >
+                        </mat-checkbox>
+                        <span *ngIf="data.weekName; else ShowRange"
+                          ><a
+                            class="hyperlink white-space-nowrap"
+                            title="{{ data.weekName }}"
+                            (click)="overviewClick(data)"
+                            >{{ data.weekName }}</a
+                          ></span
+                        >
+                        <ng-template #ShowRange
+                          ><span title="{{ data.fullName }}">
+                            {{ data.fullName }}
+                          </span></ng-template
+                        >
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalHours">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Total Hours
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      {{ data.totalHours }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalBillableHours">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Billable Hours
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      {{ data.totalBillableHours }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalNonBillableHours">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Non Billable Hours
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      {{ data.totalNonBillableHours }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalAmount">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Amount (GBP)
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      <div class="white-space-nowrap">
+                        £ {{ data.totalAmount | number : "1.2-2" }}
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalCost">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Cost (GBP)
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      <div
+                        class="d-flex align-items-center justify-space-between"
+                      >
+                        <div class="white-space-nowrap">
+                          £ {{ data.totalCost | number : "1.2-2" }}
+                        </div>
+                        <app-more-grid-actions
+                          [moduleId]="moduleId"
+                          [element]="data"
+                          (triggerActionType)="getActionType($event, data)"
+                        ></app-more-grid-actions>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <tr
+                    mat-header-row
+                    *matHeaderRowDef="
+                      displayedTimelogByUserColumns;
+                      sticky: true
+                    "
+                  ></tr>
+                  <tr
+                    mat-row
+                    *matRowDef="let row; columns: displayedTimelogByUserColumns"
+                  ></tr>
+                  <tr class="mat-row" *matNoDataRow>
+                    <td
+                      class="mat-cell"
+                      [ngClass]="'text-align-center'"
+                      [attr.colspan]="displayedTimelogByUserColumns.length"
+                    >
+                      <span
+                        *ngIf="jobTimelogParams && !jobTimelogParams.search"
+                        >{{ commonNotificationText.NoRecordsFound }}</span
+                      >
+                      <span
+                        *ngIf="jobTimelogParams && jobTimelogParams.search"
+                        >{{
+                          commonNotificationText.NoRecordsFoundForFilter
+                        }}</span
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </div>
+              <div
+                class="mat-table-wrapper"
+                *ngIf="selectedTypeId === timelogTypes.ByWeek"
+              >
+                <table
+                  mat-table
+                  [dataSource]="timelogByWeekDataSource"
+                  matSort
+                  (matSortChange)="sorting(sort.active, sort.direction)"
+                  aria-describedby="Timelog by Week Table"
+                >
+                  <ng-container matColumnDef="weekName">
+                    <th
+                      mat-header-cell
+                      mat-sort-header
+                      *matHeaderCellDef
+                      class="w-270"
+                    >
+                      <div class="d-flex align-items-center gap-10">
+                        <div (click)="$event.stopPropagation()">
+                          <button mat-button (click)="toggleAllClick()">
+                            <mat-icon class="mat-icon-rtl-mirror">
+                              {{
+                                toggleAll
+                                  ? "keyboard_arrow_down"
+                                  : "keyboard_arrow_right"
+                              }}
+                            </mat-icon>
+                          </button>
+                        </div>
+                        <div>
+                          <mat-checkbox
+                            [(ngModel)]="isAllSelected"
+                            (change)="selectAll($event)"
+                            (click)="$event.stopPropagation()"
+                          ></mat-checkbox>
+                          <span [style.paddingLeft.px]="0"> Date </span>
+                        </div>
+                      </div>
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      <div class="d-flex align-items-center gap-10 timedata">
+                        <button
+                          mat-button
+                          [style.visibility]="!data.expandable ? 'hidden' : ''"
+                          [style.marginLeft.px]="data.level * 32"
+                          (click)="treeControlByWeek.toggle(data)"
+                        >
+                          <mat-icon class="mat-icon-rtl-mirror">
+                            {{
+                              treeControlByWeek.isExpanded(data)
+                                ? "keyboard_arrow_down"
+                                : "keyboard_arrow_right"
+                            }}
+                          </mat-icon>
+                        </button>
+                        <mat-checkbox
+                          [(ngModel)]="data.isSelected"
+                          (change)="onCheckBoxSelected(data)"
+                        >
+                        </mat-checkbox>
+                        <span *ngIf="data.fullName; else ShowRange"
+                          ><a
+                            class="hyperlink white-space-nowrap"
+                            title="{{ data.fullName }}"
+                            (click)="overviewClick(data)"
+                            >{{ data.fullName }}</a
+                          ></span
+                        >
+                        <ng-template #ShowRange
+                          ><span
+                            class="white-space-nowrap"
+                            title="{{ data.weekName }}"
+                          >
+                            {{ data.weekName }}
+                          </span></ng-template
+                        >
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalHours">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Total Hours
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      {{ data.totalHours }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalBillableHours">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Billable Hours
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      {{ data.totalBillableHours }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalNonBillableHours">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Non Billable Hours
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      {{ data.totalNonBillableHours }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalAmount">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Amount (GBP)
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      <div class="white-space-nowrap">
+                        £ {{ data.totalAmount | number : "1.2-2" }}
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="totalCost">
+                    <th mat-header-cell mat-sort-header *matHeaderCellDef>
+                      Cost (GBP)
+                    </th>
+                    <td mat-cell *matCellDef="let data">
+                      <div
+                        class="d-flex align-items-center justify-space-between"
+                      >
+                        <div class="white-space-nowrap">
+                          £ {{ data.totalCost | number : "1.2-2" }}
+                        </div>
+                        <app-more-grid-actions
+                          [moduleId]="moduleId"
+                          [element]="data"
+                          (triggerActionType)="getActionType($event, data)"
+                        ></app-more-grid-actions>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <tr
+                    mat-header-row
+                    *matHeaderRowDef="displayedTimelogByWeekColumns"
+                  ></tr>
+                  <tr
+                    mat-row
+                    *matRowDef="let row; columns: displayedTimelogByWeekColumns"
+                  ></tr>
+                  <tr class="mat-row" *matNoDataRow>
+                    <td
+                      class="mat-cell"
+                      [ngClass]="'text-align-center'"
+                      [attr.colspan]="displayedTimelogByWeekColumns.length"
+                    >
+                      <span
+                        *ngIf="
+                          jobTimelogParams &&
+                          !(
+                            jobTimelogParams.search ||
+                            jobTimelogParams.status! >= 0
+                          )
+                        "
+                        >{{ commonNotificationText.NoRecordsFound }}</span
+                      >
+                      <span
+                        *ngIf="
+                          jobTimelogParams &&
+                          (jobTimelogParams.search ||
+                            jobTimelogParams.status! >= 0)
+                        "
+                        >{{
+                          commonNotificationText.NoRecordsFoundForFilter
+                        }}</span
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="showOverview && !isShowSideListAction">
+        <app-timelog-overview
+          [moduleId]="moduleId"
+          [status]="selectedStatus"
+          [triggerTimelogOverviewData]="triggerTimelogOverviewData"
+          (triggerHasOverviewData)="hasOverviewData($event)"
+          (closeClick)="closeClick()"
+        ></app-timelog-overview>
+      </div>
+    </div>
+    <app-card-footer
+      *ngIf="totalSelectedRecords > 0 && !showOverview"
+      [getModuleId]="moduleId"
+      [totalSelectedRecords]="totalSelectedRecords"
+      (reminderClick)="onEmailClick()"
+      (submitClick)="onSubmitClick()"
+      (approveClick)="onApproveClick()"
+      (cancelSelectionClick)="cancelSelectionClick()"
+      (rejectClick)="onRejectClick()"
+      (sendNoteClick)="onSendNoteClick()"
+      (withdrawClick)="onWithdrawApproval()"
+      (exportClick)="export($event, false)"
+      (printClick)="printClick()"
+    ></app-card-footer>
+    <app-time-button
+      *ngIf="showFooterButton && !isRegularUser ? showOverview : null"
+      [getModuleId]="moduleId"
+      (cancelSelectionClick)="cancelSelectionClick()"
+      (triggerReminderClick)="onEmailClick()"
+      (triggerSubmitClick)="onSubmitClick()"
+      (triggerApproveClick)="onApproveClick()"
+      (triggerRejectClick)="onRejectClick()"
+      (triggerSendNoteClick)="onSendNoteClick()"
+      (triggerWithdrawClick)="onWithdrawApproval()"
+    ></app-time-button>
+  </div>
+</div>

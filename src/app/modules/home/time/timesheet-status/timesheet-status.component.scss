@@ -1,0 +1,23 @@
+@import "variables";
+.mat-table-wrapper {
+  height: calc(100vh - 142px);
+  &-full {
+    height: calc(100vh - 265px);
+  }
+}
+
+.client-list {
+  &.hide-sidelist {
+    width: calc(100% - 30px);
+  }
+  .action-wrapper {
+    width: calc(100% - 130px);
+  }
+}
+
+.timesheet-list {
+  width: calc(100% - 0px);
+}
+.timesheet-hidelist.timesheet-list {
+  width: calc(100% - 250px);
+}

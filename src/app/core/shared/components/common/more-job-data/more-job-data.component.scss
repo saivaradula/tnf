@@ -1,0 +1,36 @@
+@import "variables";
+.mat-table-wrapper {
+  .mat-table {
+    table-layout: inherit;
+    border-collapse: collapse;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+  }
+}
+
+form {
+  .mat-form-field {
+    width: 260px;
+    margin-left: 0;
+    margin-right: 10px;
+  }
+}
+
+.onelineclamp {
+  max-width: 100px;
+  min-width: 100%;
+  .onelineclamp {
+    max-width: 100px;
+    min-width: 80%;
+  }
+}
+
+.mainclamp {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  width: 100px;
+}

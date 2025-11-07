@@ -1,0 +1,11 @@
+@import "variables";
+.action-wrapper {
+  width: calc(100% - 100px);
+}
+
+.mat-table-wrapper {
+  height: calc(100vh - 141px);
+  &.grid-height {
+    height: calc(100vh - 212px);
+  }
+}

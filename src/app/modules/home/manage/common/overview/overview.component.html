@@ -1,0 +1,200 @@
+<div class="overview-wrapper">
+  <div class="card-wrapper pt-1 pb-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon fontSet="material-icons-outlined">update</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">Total Jobs</h2>
+          <span>{{ overview?.totalJob }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.thisMonthScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.thisMonthScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.thisMonthScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.thisMonthDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.thisMonthScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.thisMonthScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon>currency_pound</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">
+            Time and Fees (GBP)
+          </h2>
+          <span>£ {{ overview?.totalTimeAndFeeJob | number : "1.2-2" }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.timeAndFeesScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.timeAndFeesScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.timeAndFeesScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.timeAndFeeDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.timeAndFeesScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.timeAndFeesScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon>people_outline</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">
+            Fixed Fees (GBP)
+          </h2>
+          <span>£ {{ overview?.totalFixedFeeJob | number : "1.2-2" }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.fixedFeeScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon class="font-size-16" *ngIf="overview?.fixedFeeScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon class="font-size-16" *ngIf="overview?.fixedFeeScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14"
+              >{{ overview?.fixedFeeDifference }}
+            </span>
+            <mat-icon *ngIf="overview?.fixedFeeScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.fixedFeeScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-img">
+          <mat-icon>schedule</mat-icon>
+        </div>
+        <div class="card-text">
+          <h2 class="font-size-16 fw-normal text-gray pb-5">Non Billable</h2>
+          <span>{{ overview?.totalNonBillableJob }}</span>
+        </div>
+      </div>
+      <div class="card-footer pt-10 hr mt-10">
+        <div class="d-flex align-items-center gap-5">
+          <div
+            [ngClass]="overview?.nonBillableScore === 0 ? 'danger' : 'success'"
+            class="view-list d-flex align-items-center gap-5"
+          >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.nonBillableScore === 0"
+              >south</mat-icon
+            >
+            <mat-icon
+              class="font-size-16"
+              *ngIf="overview?.nonBillableScore === 1"
+              >north</mat-icon
+            >
+            <span class="font-size-14">{{
+              overview?.nonBillableDifference
+            }}</span>
+            <mat-icon *ngIf="overview?.nonBillableScore === 0"
+              >arrow_drop_down</mat-icon
+            >
+            <mat-icon *ngIf="overview?.nonBillableScore === 1"
+              >arrow_drop_up</mat-icon
+            >
+          </div>
+          <div>From Last Month</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dash-row">
+    <div class="dash-col">
+      <div class="card mb-1">
+        <p class="font-size-16 text-gray hr-bottom pb-1">
+          {{ mostlyPaidHeadingText }}
+        </p>
+        <app-paid-chart
+          [triggerTaskChartData]="triggerTaskChartData"
+        ></app-paid-chart>
+      </div>
+    </div>
+    <div class="dash-col">
+      <div class="card">
+        <p class="font-size-16 text-gray hr-bottom pb-1">
+          Top 5 Users Worked on this {{ moduleName }}
+        </p>
+        <app-working-chart
+          [triggerWorkingChartData]="triggerWorkingChartData"
+        ></app-working-chart>
+      </div>
+    </div>
+    <div class="dash-col-full">
+      <div class="card">
+        <p class="font-size-16 text-gray">Jobs on this {{ moduleName }}</p>
+        <app-current-jobs-grid
+          [clientOrTaskId]="id"
+          [moduleId]="moduleId"
+          [monthOfYear]="monthOfYear"
+          [triggerReload]="triggerReload"
+        ></app-current-jobs-grid>
+      </div>
+    </div>
+  </div>
+</div>

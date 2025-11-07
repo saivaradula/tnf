@@ -1,0 +1,343 @@
+<div class="sidenav-body-content">
+  <div class="sidenav-table sidenav-table-input">
+    <div
+      class="mat-table-wrapper contact-detail-table"
+      [ngClass]="
+        (totalRecordOfTaskClient$ | async)! > 10
+          ? 'mat-table-wrapper-pagination'
+          : ''
+      "
+    >
+      <table
+        mat-table
+        matSort
+        (matSortChange)="sorting(sort.active, sort.direction)"
+        [dataSource]="taskClientsData$ | async"
+        aria-describedby="Client Task Table"
+      >
+        <ng-container matColumnDef="no">
+          <th *matHeaderCellDef mat-header-cell class="w-50"></th>
+          <td mat-cell *matCellDef="let element; let i = index">
+            #{{
+              i +
+                1 +
+                this.listParameters.pageSize *
+                  (this.listParameters.pageNumber - 1)
+            }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="fullName">
+          <th mat-sort-header mat-header-cell *matHeaderCellDef>Client Name</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.fullName }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="timenfee">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            <mat-checkbox
+              *ngIf="(taskClientsDataLength$ | async) > 0"
+              [(ngModel)]="isTimeAndFee"
+              (change)="
+                onAllFeeChecked($event, feeType.TimeAndFee);
+                isTaskClientUpdated = true
+              "
+              (click)="$event.stopPropagation()"
+            ></mat-checkbox>
+            <!-- <a
+              href="javascript:void(0)"
+              class="cst-arrow"
+              [matMenuTriggerFor]="menuManages"
+            >
+              <mat-icon>arrow_drop_down</mat-icon>
+            </a>
+            <mat-menu
+              #menuManages="matMenu"
+              class="action-menu"
+              xPosition="before"
+            >
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select All Clients</mat-checkbox>
+                </div>
+              </button>
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select Page Clients</mat-checkbox>
+                </div>
+              </button>
+            </mat-menu> -->
+            <span class="pl-5">Time and Fees (GBP)</span>
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-10">
+              <mat-radio-group>
+                <mat-radio-button
+                  value="{{ feeType.TimeAndFee }}"
+                  [checked]="element.feeTypeId === feeType.TimeAndFee"
+                  (click)="
+                    onFeeChange($event, element, feeType.TimeAndFee);
+                    isTaskClientUpdated = true
+                  "
+                >
+                </mat-radio-button>
+              </mat-radio-group>
+
+              <mat-form-field floatLabel="never" class="w-140">
+                <mat-icon
+                  matPrefix
+                  class="pl-10 font-size-14"
+                  style="line-height: 23px"
+                  >currency_pound</mat-icon
+                >
+                <input
+                  matInput
+                  currencyMask
+                  type="text"
+                  (change)="onAmountChange(element); isTaskClientUpdated = true"
+                  [(ngModel)]="element.timeAndFeesPrice"
+                  [disabled]="
+                    element.feeTypeId === feeType.FixedPrice ||
+                    element.feeTypeId === -1
+                  "
+                  [maxDigits]="8"
+                  appTwoDigitDecimalNumber
+                  autocomplete="off"
+                  oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                />
+                <span matSuffix class="pr-10">/ Hour </span>
+              </mat-form-field>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="fixedprice">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            <mat-checkbox
+              *ngIf="(taskClientsDataLength$ | async) > 0"
+              [(ngModel)]="isFixedPrice"
+              (change)="
+                onAllFeeChecked($event, feeType.FixedPrice);
+                isTaskClientUpdated = true
+              "
+              (click)="$event.stopPropagation()"
+            ></mat-checkbox>
+            <!-- <a
+              href="javascript:void(0)"
+              class="cst-arrow"
+              [matMenuTriggerFor]="menuManages"
+            >
+              <mat-icon>arrow_drop_down</mat-icon>
+            </a>
+            <mat-menu
+              #menuManages="matMenu"
+              class="action-menu"
+              xPosition="before"
+            >
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select All Clients</mat-checkbox>
+                </div>
+              </button>
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select Page Clients</mat-checkbox>
+                </div>
+              </button>
+            </mat-menu> -->
+            <span class="pl-5">Fixed Price (GBP)</span>
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-10">
+              <mat-radio-group>
+                <mat-radio-button
+                  value="{{ feeType.FixedPrice }}"
+                  [checked]="element.feeTypeId === feeType.FixedPrice"
+                  (click)="
+                    onFeeChange($event, element, feeType.FixedPrice);
+                    isTaskClientUpdated = true
+                  "
+                >
+                </mat-radio-button>
+              </mat-radio-group>
+
+              <mat-form-field floatLabel="never" class="w-140">
+                <mat-icon
+                  matPrefix
+                  class="pl-10 font-size-14"
+                  style="line-height: 23px"
+                  >currency_pound
+                </mat-icon>
+                <input
+                  matInput
+                  currencyMask
+                  type="text"
+                  (change)="onAmountChange(element); isTaskClientUpdated = true"
+                  [(ngModel)]="element.fixedPrice"
+                  [disabled]="
+                    element.feeTypeId === feeType.TimeAndFee ||
+                    element.feeTypeId === -1
+                  "
+                  [maxDigits]="8"
+                  appTwoDigitDecimalNumber
+                  autocomplete="off"
+                  oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                />
+              </mat-form-field>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="nonbillable">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            <mat-checkbox
+              *ngIf="(taskClientsDataLength$ | async) > 0"
+              [(ngModel)]="isNonBillable"
+              (change)="
+                onAllFeeChecked($event, feeType.NonBillable);
+                isTaskClientUpdated = true
+              "
+              (click)="$event.stopPropagation()"
+            ></mat-checkbox>
+            <!-- <a
+              href="javascript:void(0)"
+              class="cst-arrow"
+              [matMenuTriggerFor]="menuManages"
+            >
+              <mat-icon>arrow_drop_down</mat-icon>
+            </a>
+            <mat-menu
+              #menuManages="matMenu"
+              class="action-menu"
+              xPosition="before"
+            >
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select All Clients</mat-checkbox>
+                </div>
+              </button>
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select Page Clients</mat-checkbox>
+                </div>
+              </button>
+            </mat-menu> -->
+            <span class="pl-5">Non Billable</span>
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <mat-radio-group>
+              <mat-radio-button
+                value="{{ feeType.NonBillable }}"
+                [checked]="element.feeTypeId === feeType.NonBillable"
+                (click)="
+                  onFeeChange($event, element, feeType.NonBillable);
+                  isTaskClientUpdated = true
+                "
+              ></mat-radio-button>
+            </mat-radio-group>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="assignToAllClient">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            <mat-checkbox
+              *ngIf="(taskClientsDataLength$ | async) > 0"
+              [(ngModel)]="isAssignedToAllClient"
+              (change)="assignToAllClient($event)"
+            ></mat-checkbox>
+            <!-- <a
+              href="javascript:void(0)"
+              class="cst-arrow"
+              [matMenuTriggerFor]="menuManages"
+            >
+              <mat-icon>arrow_drop_down</mat-icon>
+            </a>
+            <mat-menu
+              #menuManages="matMenu"
+              class="action-menu"
+              xPosition="before"
+            >
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select All Clients</mat-checkbox>
+                </div>
+              </button>
+              <button mat-menu-item>
+                <div class="d-flex align-items-center">
+                  <mat-checkbox>Select Page Clients</mat-checkbox>
+                </div>
+              </button>
+            </mat-menu> -->
+            <span class="pl-5">Assign to this task</span>
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <mat-checkbox [(ngModel)]="element.isAssigned"> </mat-checkbox>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="close">
+          <th mat-header-cell *matHeaderCellDef class="w-50">
+            <mat-icon
+              class="mr-10 cursor-pointer"
+              *ngIf="dataSource.data.length > 0"
+              (click)="onReset()"
+              >undo</mat-icon
+            >
+            <mat-icon
+              *ngIf="(taskClientsDataLength$ | async) > 0"
+              (click)="onAllDelete()"
+              >highlight_off</mat-icon
+            >
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <button
+              *ngIf="!this.showAssignClients"
+              type="button"
+              mat-button
+              disableRipple
+              (click)="onReset(element)"
+              class="mr-10"
+            >
+              <mat-icon>undo</mat-icon>
+            </button>
+            <button
+              class="close-btn"
+              type="button"
+              (click)="onDelete(element)"
+              mat-button
+              disableRipple
+            >
+              <mat-icon>highlight_off</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedTaskClientColumns; sticky: true"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedTaskClientColumns"
+        ></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td
+            class="mat-cell"
+            [ngClass]="'text-align-center'"
+            [attr.colspan]="displayedTaskClientColumns.length"
+          >
+            {{ commonNotificationText.NoRecordsFound }}
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div
+      class="paginator-wrapper sidenav-paginator"
+      *ngIf="(totalRecordOfTaskClient$ | async)! > 0"
+    >
+      <app-custom-paginator
+        *ngIf="(totalRecordOfTaskClient$ | async)! >= 10"
+        [length]="totalRecordOfTaskClient$ | async"
+        [listParameters]="listParameters"
+        (pageChanged)="pageChanged($event)"
+        (pageSizeVal)="pageSizeVal($event)"
+      >
+      </app-custom-paginator>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+@import "variables";
+.mat-table-wrapper {
+  height: calc(100vh - 214px);
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+    .mat-row {
+      .mat-cell {
+        padding: 5px 12px;
+      }
+      &:hover {
+        box-shadow: none;
+      }
+    }
+  }
+}

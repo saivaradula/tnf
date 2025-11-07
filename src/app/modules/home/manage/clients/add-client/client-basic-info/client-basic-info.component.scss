@@ -1,0 +1,20 @@
+.mat-table {
+  .mat-row {
+    &:hover {
+      box-shadow: none;
+    }
+  }
+}
+
+.top-icon {
+  position: relative;
+  .mat-icon {
+    position: absolute;
+    top: -2px;
+    padding-left: 6px;
+  }
+}
+
+.space-top {
+  padding: 14px 0;
+}

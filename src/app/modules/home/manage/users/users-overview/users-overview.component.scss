@@ -1,0 +1,48 @@
+.overview-wrapper {
+  .tasks-details {
+    .task-details-list {
+      padding: 2px 0;
+    }
+    .tasks-details-progress {
+      .clr-one {
+        width: 18.75%;
+      }
+      .clr-two {
+        width: 23.75%;
+      }
+      .clr-three {
+        width: 14.12%;
+      }
+      .clr-four {
+        width: 12%;
+      }
+      .clr-five {
+        width: 17.5%;
+      }
+      .clr-six {
+        width: 14.75%;
+      }
+    }
+  }
+}
+
+.user-progress {
+  height: 80px;
+}
+
+.user-list-view {
+  position: relative;
+  z-index: 1;
+}
+
+#chart {
+  margin-left: -20px;
+}
+.working-details {
+  overflow: auto;
+  max-height: 228px;
+}
+
+.norecord-chart {
+  height: 225px;
+}

@@ -1,0 +1,312 @@
+<div class="content invoice-list">
+  <div
+    class="sidenav-body-content"
+    *ngIf="!addRecordForm && !addReminderForm && (isDataAvailable$ | async)"
+  >
+    <div class="content-header">
+      <div class="content-header-input">
+        <button
+          class="action-button primary-button"
+          mat-button
+          disableRipple
+          (click)="onAddClick()"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add Recurring Invoice</span>
+        </button>
+
+        <mat-form-field appearance="fill" class="search-field">
+          <input
+            matInput
+            placeholder="Search"
+            autocomplete="off"
+            (keyup)="onSearch($event)"
+          />
+          <mat-icon>search</mat-icon>
+        </mat-form-field>
+      </div>
+      <div class="content-right-button">
+        <div class="sidenav-content">
+          <ng-select
+            class="w-150"
+            [(ngModel)]="filter"
+            #status
+            (focus)="status.open()"
+            (valueChange)="status.close()"
+            panelClass="myPanelClass"
+            [disableOptionCentering]="true"
+            (change)="onSelectionChange($event)"
+          >
+            <ng-option
+              *ngFor="let status of statusSelection | useEnumValue"
+              [value]="status.key"
+            >
+              {{ status.value }}
+            </ng-option>
+          </ng-select>
+          <div class="toolbar">
+            <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </div>
+          <mat-menu
+            #menu="matMenu"
+            class="action-menu more-menu header-more-menu"
+            xPosition="before"
+          >
+            <button mat-menu-item (click)="export(exportType.Excel, false)">
+              <mat-icon>border_all</mat-icon>Export to Excel
+            </button>
+            <button mat-menu-item (click)="export(exportType.CSV, false)">
+              <mat-icon fontSet="material-icons-outlined">description</mat-icon
+              >Export to CSV
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.PDF, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined"
+                >picture_as_pdf</mat-icon
+              >Export to PDF
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+    <div class="content-body">
+      <div
+        class="mat-table-wrapper"
+        [ngClass]="[
+          totalSelectedRecords > 0 ? 'mat-table-wrapper-full' : '',
+          totalRecords > 10 && showPaginator
+            ? ''
+            : 'mat-table-wrapper-pagination'
+        ]"
+      >
+        <table
+          mat-table
+          [dataSource]="recurringInvoiceList"
+          matSort
+          (matSortChange)="sorting(sort.active, sort.direction)"
+          aria-describedby="Recurring invoices list table"
+        >
+          <ng-container matColumnDef="invoiceNo">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              <mat-checkbox
+                [(ngModel)]="isAllSelected"
+                (change)="selectAll($event)"
+                (click)="$event.stopPropagation()"
+              ></mat-checkbox
+              >ID
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <mat-checkbox
+                  [(ngModel)]="element.isSelected"
+                  (change)="onCheckBoxSelected(element, $event)"
+                >
+                </mat-checkbox>
+                <div class="d-flex wp-100">
+                  <a
+                    title="{{ element.invoiceNo }}"
+                    class="hyperlink white-space-nowrap"
+                    (click)="onEditClick(element)"
+                  >
+                    {{ element.invoiceNo }}
+                  </a>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="clientName">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Client</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="onelineclamp" title="{{ element.clientName }}">
+                {{ element.clientName }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="scheduleMessage">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Schedule</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="onelineclamp" title="{{ element.scheduleMessage }}">
+                {{ element.scheduleMessage }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="createdOn">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Created Date
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.createdOn | date : "dd-LLL-yyyy" }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="firstRecurrenceDate">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Start Date
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.firstRecurrenceDate | date : "dd-LLL-yyyy" }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="nextRecurrenceDate">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Next Invoice Date
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.nextRecurrenceDate | date : "dd-LLL-yyyy" }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="endRecurrenceDate">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>End Date</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.endRecurrenceDate | date : "dd-LLL-yyyy" }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="maxNumOfOccurrences">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              No. of Occurrences
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.maxNumOfOccurrences }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="noOfRecurrence">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Completed</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.noOfRecurrence }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="totalAmount">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Total (GBP)
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div>£ {{ element.totalAmount ?? 0 | number : "1.2-2" }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Status</th>
+            <td
+              mat-cell
+              *matCellDef="let element; let i = index"
+              class="status"
+            >
+              <div class="d-flex align-items-center justify-space-between">
+                <div>
+                  <span
+                    [ngClass]="{
+                      'text-danger-100':
+                        element.recurringStatus ===
+                        recurringInvoiceAction.Inactive,
+                      'text-yellow-100':
+                        element.recurringStatus ===
+                        recurringInvoiceAction.Paused,
+                      'text-success':
+                        element.recurringStatus ===
+                        recurringInvoiceAction.Active
+                    }"
+                  >
+                    {{ statusSelection[element.recurringStatus] }}
+                  </span>
+                </div>
+                <app-more-grid-actions
+                  [moduleId]="moduleId"
+                  [element]="element"
+                  (triggerActionType)="getActionType($event, element)"
+                ></app-more-grid-actions>
+              </div>
+            </td>
+          </ng-container>
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumnsForRecurringInvoice; sticky: true"
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="
+              let row;
+              columns: displayedColumnsForRecurringInvoice;
+              let i = index
+            "
+            [ngClass]="isRowHighlighted ? 'highlightRow' : ''"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td
+              class="mat-cell"
+              [ngClass]="'text-align-center'"
+              [attr.colspan]="displayedColumnsForRecurringInvoice.length"
+            >
+              <span
+                *ngIf="
+                  listParameters &&
+                  !(listParameters.search || listParameters.filter)
+                "
+                >{{ commonNotificationText.NoRecordsFound }}</span
+              >
+              <span
+                *ngIf="
+                  listParameters &&
+                  (listParameters.search || listParameters.filter)
+                "
+                >{{ commonNotificationText.NoRecordsFoundForFilter }}</span
+              >
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <app-dynamic-GIF
+    *ngIf="!(isDataAvailable$ | async)"
+    [moduleId]="moduleId"
+    [moduleHeaderText]="moduleHeaderText"
+  >
+  </app-dynamic-GIF>
+  <div
+    class="paginator-wrapper"
+    *ngIf="
+      totalSelectedRecords <= 0 &&
+      totalRecords > 10 &&
+      !addRecordForm &&
+      !addReminderForm
+    "
+  >
+    <app-custom-paginator
+      *ngIf="totalRecords >= 10"
+      [length]="totalRecords"
+      [listParameters]="listParameters"
+      (pageChanged)="pageChanged($event)"
+      (pageSizeVal)="pageSizeVal($event)"
+      (togglePaginator)="togglePaginator($event)"
+    >
+    </app-custom-paginator>
+  </div>
+  <app-card-footer
+    *ngIf="totalSelectedRecords > 0 && !addRecordForm && !addReminderForm"
+    [getModuleId]="moduleId"
+    [getSubModuleName]="recurringInvoiceType"
+    [totalSelectedRecords]="totalSelectedRecords"
+    (deleteClick)="deleteAllClick()"
+    (exportClick)="export($event, false)"
+    (cancelSelectionClick)="cancelSelectionClick()"
+    (endRecurringInvoiceClick)="endRecurringInvoice()"
+  >
+  </app-card-footer>
+</div>
+
+<app-custom-notifications></app-custom-notifications>

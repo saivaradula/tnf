@@ -1,0 +1,9 @@
+.invoice-overview {
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+
+  .month-filter {
+    margin: 0 0 0 auto;
+  }
+}

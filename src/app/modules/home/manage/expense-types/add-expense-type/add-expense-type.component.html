@@ -1,0 +1,84 @@
+<div class="d-flex h-100">
+  <app-side-list
+    [getModuleId]="moduleId"
+    (showSideListAction)="showSideListAction($event)"
+    (toggleSideList)="toggleSideList($event)"
+    [reloadSideList]="reloadSideList"
+  ></app-side-list>
+  <div
+    class="form"
+    [ngClass]="istoggleSideList ? 'hide-sidelist' : ''"
+    *ngIf="!isShowSideListAction"
+  >
+    <form [formGroup]="typeForm">
+      <div class="sidenav-body">
+        <div
+          class="sidenav-body-content"
+          [ngClass]="{
+            'is-readonly': (isViewPermission$ | async)
+          }"
+        >
+          <div class="mat-dialog-wrapper form-list-content p-0 mb-1">
+            <div class="main-contain">
+              <div class="sidenav-header">
+                <div class="d-flex align-items-center justify-space-between">
+                  <h2>
+                    <span>
+                      {{ headerText }}
+                    </span>
+                  </h2>
+                  <div>
+                    <button
+                      mat-button
+                      class="header-text-close d-flex align-items-center"
+                      disableRipple
+                      (click)="onCloseClick()"
+                    >
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="alert-message" *ngIf="isViewPermission$ | async">
+            <mat-icon class="material-icons-outlined">error_outline</mat-icon>
+            {{ commonNotificationText.ViewOnlyAccessMessage }}
+          </div>
+          <div class="form-field">
+            <p>Type Name <span class="text-red">*</span></p>
+            <mat-form-field
+              appearance="fill"
+              [ngClass]="{
+                'is-invalid': isFormSubmitted && getFormControls.name.errors
+              }"
+            >
+              <input
+                cdkFocusInitial
+                matInput
+                formControlName="name"
+                autocomplete="off"
+                required
+                maxlength="255"
+              />
+            </mat-form-field>
+          </div>
+          <div class="form-field checkbox">
+            <mat-checkbox
+              class="example-margin pt-0"
+              formControlName="hasUnitPrice"
+              >Has unit price?</mat-checkbox
+            >
+          </div>
+        </div>
+        <app-buttons
+          *ngIf="typeForm.dirty && !(isViewPermission$ | async)"
+          [getModuleId]="moduleId"
+          (triggerOnSaveClick)="onSave($event.isExit)"
+          (triggerOnCancelClick)="onCancel(true)"
+        >
+        </app-buttons>
+      </div>
+    </form>
+  </div>
+</div>

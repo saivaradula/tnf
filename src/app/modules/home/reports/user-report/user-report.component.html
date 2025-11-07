@@ -1,0 +1,319 @@
+<div class="sidenav-body-content live-page">
+  <div class="content-header">
+    <div class="content-header-input">
+      <mat-form-field appearance="fill" class="search-field">
+        <input
+          matInput
+          placeholder="Search"
+          autocomplete="off"
+          (keyup)="onSearch($event)"
+        />
+        <mat-icon>search</mat-icon>
+      </mat-form-field>
+    </div>
+    <div class="content-right-button">
+      <div class="sidenav-content">
+        <ng-select
+          class="w-120"
+          panelClass="myPanelClass"
+          [disableOptionCentering]="true"
+          #hours
+          (focus)="hours.open()"
+          (valueChange)="hours.close()"
+          [(ngModel)]="employeeFilter"
+          (change)="onEmployeeChange()"
+        >
+          <ng-option value="0">Contractors</ng-option>
+          <ng-option value="1">Employees</ng-option>
+        </ng-select>
+        <ng-select
+          class="w-120 month-filter"
+          panelClass="myPanelClass"
+          [disableOptionCentering]="true"
+          [(ngModel)]="filterSelectionId"
+          #month
+          (focus)="month.open()"
+          (valueChange)="month.close()"
+          (change)="onSelectionChange($event)"
+        >
+          <ng-option *ngFor="let filter of filterTypes" [value]="filter.id">
+            {{ filter.name }}
+          </ng-option>
+        </ng-select>
+        <form [formGroup]="calendarForm" *ngIf="showCalendar">
+          <div class="d-flex align-center">
+            <mat-form-field>
+              <mat-date-range-input [rangePicker]="picker">
+                <input
+                  matStartDate
+                  matInput
+                  [value]="startDate.value"
+                  formControlName="start"
+                  #start
+                  readonly
+                />
+                <input
+                  matEndDate
+                  matInput
+                  [value]="endDate.value"
+                  formControlName="end"
+                  #end
+                  readonly
+                  (dateChange)="dateRangeChange(start.value, end.value)"
+                />
+              </mat-date-range-input>
+              <mat-datepicker-toggle
+                matPrefix
+                [for]="picker"
+              ></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+              <div class="mar-daterange-arrow">
+                <button (click)="lessWeek()" type="button" disableRipple>
+                  <mat-icon>keyboard_arrow_left</mat-icon>
+                </button>
+                <button (click)="addWeek()" type="button" disableRipple>
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </div>
+            </mat-form-field>
+          </div>
+        </form>
+        <div class="toolbar">
+          <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu
+            #menu="matMenu"
+            class="action-menu more-menu"
+            xPosition="before"
+          >
+            <button
+              mat-menu-item
+              (click)="export(exportType.Excel, false)"
+              disableRipple
+            >
+              <mat-icon>border_all</mat-icon>Export to Excel
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.CSV, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined">description</mat-icon
+              >Export to CSV
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.PDF, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined"
+                >picture_as_pdf</mat-icon
+              >Export to PDF
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="job-detail-card" *ngIf="userReportList.length > 0">
+    <div class="job-wrapper">
+      <div class="job-card d-flex align-items-center justify-space-between">
+        <div class="job-timer d-flex justify-space-between wp-100">
+          <div class="d-flex gap-30">
+            <div class="font-size-16 fw-bold bdr-left text-primary">
+              Report Summary
+            </div>
+            <div class="d-flex gap-5">
+              <mat-icon fontSet="material-icons-outlined" class="success"
+                >north_east</mat-icon
+              >
+              <div>
+                Most Working User by Amount
+                <div class="text-primary">
+                  {{ userReportSummary?.mostProfitableName }} :
+                  <span
+                    class="pl-5 text-primary fw-bold"
+                    *ngIf="userReportSummary?.mostProfitableAmount !== null"
+                    >£ {{ userReportSummary?.mostProfitableAmount }}</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="d-flex gap-5">
+              <mat-icon fontSet="material-icons-outlined" class="danger"
+                >south_east</mat-icon
+              >
+              <div>
+                Least Working User by Amount
+                <div class="text-primary">
+                  {{ userReportSummary?.leastProfitableName }} :
+                  <span
+                    class="pl-5 text-primary fw-bold"
+                    *ngIf="userReportSummary?.leastProfitableAmount !== null"
+                    >£
+                    {{
+                      userReportSummary?.leastProfitableAmount
+                        | number : "1.2-2"
+                    }}</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="d-flex gap-5">
+              <mat-icon fontSet="material-icons-outlined" class="success"
+                >north_east</mat-icon
+              >
+              <div>
+                Most Working User by Time
+                <div class="text-primary">
+                  {{ userReportSummary?.mostWorkingName }} :
+                  <span
+                    class="pl-5 text-primary fw-bold"
+                    *ngIf="userReportSummary?.mostWorkingHours !== null"
+                    >{{ userReportSummary?.mostWorkingHours }}</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="d-flex gap-5">
+              <mat-icon fontSet="material-icons-outlined" class="danger"
+                >south_east</mat-icon
+              >
+              <div>
+                Least Working User by Time
+                <div class="text-primary">
+                  {{ userReportSummary?.leastWorkingName }} :
+                  <span
+                    class="pl-5 fw-bold"
+                    *ngIf="userReportSummary?.leastWorkingHours !== null"
+                    >{{ userReportSummary?.leastWorkingHours }}</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-body">
+    <div
+      class="mat-table-wrapper job-list-table mt-1"
+      [ngClass]="[
+        showPaginator && totalRecord >= 10 ? 'mat-table-wrapper-pagination' : ''
+      ]"
+    >
+      <table
+        mat-table
+        [dataSource]="userReportList"
+        matSort
+        (matSortChange)="sorting(sort.active, sort.direction)"
+        aria-describedby="User Report Table"
+      >
+        <ng-container matColumnDef="user">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            <mat-checkbox
+              [(ngModel)]="isAllSelected"
+              (change)="selectAll($event)"
+              (click)="$event.stopPropagation()"
+            ></mat-checkbox
+            >User
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <mat-checkbox
+              [(ngModel)]="element.isSelected"
+              (change)="onCheckBoxSelected(element, $event)"
+            ></mat-checkbox>
+            {{ element.userName }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="capacity">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            Total Capacity
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.totalCapacity }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="hours">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>Total Hours</th>
+          <td mat-cell *matCellDef="let element">{{ element.totalHours }}</td>
+        </ng-container>
+        <ng-container matColumnDef="remaining">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>Remaining</th>
+          <td mat-cell *matCellDef="let element">{{ element.remaining }}</td>
+        </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            Amount (GBP)
+          </th>
+          <td mat-cell *matCellDef="let element">
+            £ {{ element.amount | number : "1.2-2" }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="cost">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>Cost (GBP)</th>
+          <td mat-cell *matCellDef="let element">
+            £ {{ element.cost | number : "1.2-2" }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="profitAmount">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef>
+            Profit (GBP)
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex justify-space-between wp-100">
+              <div class="d-flex align-items-center">
+                <mat-icon
+                  fontSet="material-icons-outlined"
+                  class="font-size-16 success"
+                  *ngIf="element.profitAmount > 0"
+                  >north_east</mat-icon
+                >
+                <mat-icon
+                  fontSet="material-icons-outlined"
+                  class="font-size-16 danger"
+                  *ngIf="element.profitAmount < 0"
+                  >south_east</mat-icon
+                >
+                <span class="pl-10"
+                  >£ {{ element.profitAmount | number : "1.2-2" }}</span
+                >
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns; sticky: true"
+        ></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td
+            class="mat-cell"
+            [ngClass]="'text-align-center'"
+            [attr.colspan]="displayedColumns.length"
+          >
+            {{ commonNotificationText.NoRecordsFound }}
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="totalRecord > 0" class="paginator-wrapper">
+    <app-custom-paginator
+      *ngIf="totalRecord >= 10"
+      [length]="totalRecord"
+      [listParameters]="listParameters"
+      (pageChanged)="pageChanged($event)"
+      (pageSizeVal)="pageSizeVal($event)"
+      (togglePaginator)="togglePaginator($event)"
+    >
+    </app-custom-paginator>
+  </div>
+</div>

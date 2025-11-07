@@ -1,0 +1,185 @@
+<ejs-schedule
+  width="100%"
+  height="90%"
+  [(currentView)]="currentView"
+  [selectedDate]="selectedDate"
+  (eventRendered)="onEventRendered($event)"
+  [eventSettings]="eventSettings"
+  (cellClick)="addTime($event)"
+  (selectedDateChange)="dateChange($event)"
+  (currentViewChange)="currentViewChange($event)"
+  (select)="editTimeLog($event)"
+  (popupOpen)="onPopupOpen($event)"
+  (moreEventsClick)="timesheetDetail($event); sideNav.open()"
+>
+  <e-views>
+    <e-view option="Day"></e-view>
+    <e-view option="Week"></e-view>
+    <e-view option="Month" [showWeekend]="showWeekend"></e-view>
+  </e-views>
+</ejs-schedule>
+
+<mat-drawer-container class="sidenav-container" autosize>
+  <mat-drawer #sideNav class="sidenav-drawer" position="end">
+    <div class="sidenav-body-content sidebar-scroll pt-5">
+      <div
+        class="hr-bottom d-flex justify-space-between align-items-center pb-5"
+      >
+        <h2 class="font-size-20 text-primary fw-bold m-0">
+          Timesheet ({{ displayDrawerDate }})
+        </h2>
+        <button class="action-button" mat-button (click)="sideNav.close()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="timelog-details">
+        <div
+          class="timelist-view d-flex align-items-center justify-space-between gap-20"
+          *ngFor="let detail of timesheetCalendarDetail"
+        >
+          <div class="wp-100 d-flex gap-20">
+            <div class="startend-time">
+              <div>{{ detail.startTime | date : "HH:mm" }}</div>
+              <div>{{ detail.endTime | date : "HH:mm" }}</div>
+            </div>
+            <div class="wp-100">
+              <div class="time-title">
+                <img
+                  *ngIf="+detail.heading.split('|')[1] === feeType.TimeAndFee"
+                  src="assets/images/timeandfees.svg"
+                  width="13px"
+                  alt="Time and Fees"
+                  matTooltip="Time and Fees"
+                />
+                <img
+                  *ngIf="+detail.heading.split('|')[1] === feeType.FixedPrice"
+                  src="assets/images/fixedfees.svg"
+                  width="15px"
+                  alt="Fixed Price"
+                  matTooltip="Fixed Price"
+                />
+                <img
+                  *ngIf="+detail.heading.split('|')[1] === feeType.NonBillable"
+                  src="assets/images/nonbillable.svg"
+                  width="14px"
+                  alt="Non Billable"
+                  matTooltip="Non Billable"
+                />
+
+                {{ detail.heading.split("|")[2] }}
+
+                <mat-icon *ngIf="+detail.heading.split('|')[3] === 1"
+                  >south</mat-icon
+                >
+                <mat-icon
+                  class="danger"
+                  *ngIf="+detail.heading.split('|')[3] === 0"
+                  >north</mat-icon
+                >
+                {{ detail.heading.split("|")[4] }}
+              </div>
+              <div class="time-detail ml-10 pl-10">
+                {{ detail.heading.split("|")[5] }}
+                {{
+                  detail.heading.split("|")[7]
+                    ? " - " + detail.heading.split("|")[7]
+                    : ""
+                }}
+              </div>
+            </div>
+            <div class="time-coment">
+              <button
+                mat-button
+                class="w-auto h-auto"
+                [matMenuTriggerFor]="menu1"
+                #menuTrigger="matMenuTrigger"
+                disableRipple
+                [ngClass]="{ 'link-disable': detail.description === '' }"
+              >
+                <mat-icon
+                  fontSet="material-icons-outlined"
+                  [ngClass]="
+                    detail.description === ''
+                      ? 'text-primary not-comment cursor-default'
+                      : 'text-primary comment cursor-pointer'
+                  "
+                  matTooltipPosition="right"
+                  >comment</mat-icon
+                >
+              </button>
+              <mat-menu
+                [overlapTrigger]="false"
+                #menu1="matMenu"
+                class="contact-detail time-tooltip"
+              >
+                <span (click)="$event.stopPropagation()">
+                  <div class="sidenav-body-content">
+                    <div class="form-field-title">
+                      <p class="font-size-16 pb-1 text-gray">
+                        <strong>Description</strong>
+                      </p>
+                    </div>
+                    <div class="tooltip-list comment-des">
+                      <ul>
+                        <li>
+                          <div [innerHTML]="detail.description"></div>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </span>
+              </mat-menu>
+            </div>
+          </div>
+          <div>
+            <span>
+              <button
+                type="button"
+                mat-button
+                disableRipple
+                (click)="onDeleteClick(detail)"
+                title="{{ notificationTextMessage.deleteTimesheetMessage }}"
+                *ngIf="+detail.status === timelogActionStatus.CanEditOrDelete"
+              >
+                <mat-icon>highlight_off</mat-icon>
+              </button>
+              <mat-icon
+                *ngIf="+detail.status === timelogActionStatus.Approved"
+                class="text-success"
+                title="{{ notificationTextMessage.approvedTimesheetMessage }}"
+                >lock</mat-icon
+              >
+              <mat-icon
+                *ngIf="+detail.status === timelogActionStatus.Rejected"
+                class="text-danger-100"
+                title="{{ notificationTextMessage.rejectedTimesheetMessage }}"
+                >lock</mat-icon
+              >
+              <img
+                *ngIf="+detail.status === timelogActionStatus.Completed"
+                [src]="'assets/images/check.svg'"
+                [alt]="'Check'"
+                title="{{ notificationTextMessage.jobCompletedMessage }}"
+                width="17px"
+              />
+            </span>
+          </div>
+        </div>
+      </div>
+      <div
+        class="contact-button d-flex justify-space-between align-items-center mt-1"
+      >
+        <button
+          type="button"
+          class="action-button secondary-button"
+          *ngIf="showButton"
+          mat-button
+          disableRipple
+          (click)="onSubmitClick()"
+        >
+          <span> {{ buttonText }}</span>
+        </button>
+      </div>
+    </div>
+  </mat-drawer>
+</mat-drawer-container>

@@ -1,0 +1,40 @@
+@import "variables";
+
+.mat-table-wrapper {
+  height: calc(100vh - 198px);
+  &-pagination {
+    height: calc(100vh - 136px);
+  }
+  &-full {
+    height: calc(100vh - 256px);
+  }
+  &-import {
+    height: calc(100vh - 415px);
+  }
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      width: 180px;
+      min-width: 100%;
+    }
+    tr {
+      td:first-child {
+        .onelineclamp {
+          width: 90px;
+          min-width: 85%;
+        }
+      }
+    }
+  }
+}
+.hide-summery {
+  .mat-table-wrapper {
+    height: calc(100vh - 267px);
+    &-pagination {
+      height: calc(100vh - 349px);
+    }
+    &-full {
+      height: calc(100vh - 389px);
+    }
+  }
+}

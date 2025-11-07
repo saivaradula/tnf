@@ -1,0 +1,95 @@
+<div class="sidenav-body-content pt-1">
+  <form [formGroup]="capacityPermissionForm">
+    <div class="form-field">
+      <p>Capacity</p>
+      <div class="side-info">
+        <ng-select formControlName="capacity">
+          <ng-option
+            *ngFor="let defaultCapacity of defaultCapacityList"
+            [value]="defaultCapacity"
+            >{{ defaultCapacity }}</ng-option
+          >
+        </ng-select>
+        <p class="side-info-text">Hours Per Week</p>
+      </div>
+      <mat-hint *ngIf="error !== ''" class="error">{{ error }}</mat-hint>
+    </div>
+    <div class="form-field" *ngIf="isAdministrativeFieldVisible">
+      <p>Billable Rate</p>
+      <div class="side-info">
+        <mat-form-field appearance="fill">
+          <input
+            class="text-align-right text-lightgray"
+            matInput
+            formControlName="billableRate"
+            step="0.00"
+            autocomplete="off"
+            required
+            [maxDigits]="8"
+            currencyMask
+            appTwoDigitDecimalNumber
+            type="text"
+            placeholder="0.00"
+            oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+            [options]="{ allowNegative: false }"
+          />
+        </mat-form-field>
+        <p class="side-info-text">GBP Per Hour</p>
+      </div>
+    </div>
+    <div class="form-field" *ngIf="isAdministrativeFieldVisible">
+      <p>Cost Rate</p>
+      <div class="side-info">
+        <mat-form-field appearance="fill">
+          <input
+            class="text-align-right text-lightgray"
+            matInput
+            formControlName="costRate"
+            step="0.00"
+            autocomplete="off"
+            required
+            appTwoDigitDecimalNumber
+            [maxDigits]="8"
+            currencyMask
+            type="text"
+            placeholder="0.00"
+            oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+            [options]="{ allowNegative: false }"
+          />
+        </mat-form-field>
+        <p class="side-info-text">GBP Per Hour</p>
+      </div>
+    </div>
+
+    <div class="hr-top pt-1">
+      <div class="form-field">
+        <p>Assign to Clients</p>
+        <mat-checkbox
+          class="example-margin"
+          formControlName="addToAllFutureClients"
+          >Add to all future clients
+        </mat-checkbox>
+        <br />
+        <mat-checkbox
+          class="example-margin"
+          formControlName="addToAllExistingClients"
+          >Add to all existing clients
+        </mat-checkbox>
+      </div>
+      <div class="form-field">
+        <p>Assign to Tasks</p>
+        <mat-checkbox
+          class="example-margin"
+          formControlName="addToAllFutureTasks"
+          >Add to all future tasks
+        </mat-checkbox>
+        <br />
+        <mat-checkbox
+          class="example-margin"
+          formControlName="addToAllExistingTasks"
+          >Add to all existing tasks
+        </mat-checkbox>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,487 @@
+<div class="content timelog-list">
+  <div class="sidenav-body-content timelog-wrap">
+    <div class="content-header">
+      <div class="content-header-input">
+        <button
+          class="action-button primary-button"
+          mat-button
+          disableRipple
+          (click)="onAddTimeSheetClick(true)"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add Time</span>
+        </button>
+        <mat-form-field appearance="fill" class="search-field">
+          <input
+            matInput
+            placeholder="Search"
+            autocomplete="off"
+            formControlName="search"
+            (keyup)="onSearch($event)"
+          />
+          <mat-icon>search</mat-icon>
+        </mat-form-field>
+        <ng-select
+          *ngIf="!isRegularUser"
+          class="w-150 inner-width"
+          panelClass="myPanelClass"
+          #users
+          (focus)="users.open()"
+          (valueChange)="users.close()"
+          [disableOptionCentering]="true"
+          [(ngModel)]="selectedUser"
+          (change)="onUsersSelectionChange($event)"
+        >
+          <ng-option [value]="defaultGuid" *ngIf="!isCalendarView"
+            >Users</ng-option
+          >
+          <ng-option *ngFor="let team of allUsers" [value]="team.universalId">
+            {{ team.name }}
+          </ng-option>
+        </ng-select>
+        <form [formGroup]="timesheetForm">
+          <mat-form-field
+            (click)="picker.open()"
+            *ngIf="!isCalendarView && !isDayView"
+          >
+            <mat-date-range-input [rangePicker]="picker">
+              <input
+                matStartDate
+                matInput
+                [value]="startDate.value"
+                formControlName="start"
+                #start
+                readonly
+              />
+              <input
+                matEndDate
+                matInput
+                [value]="endDate.value"
+                formControlName="end"
+                #end
+                readonly
+                (dateChange)="dateRangeChange(start.value, end.value, false)"
+              />
+            </mat-date-range-input>
+            <mat-datepicker-toggle
+              matPrefix
+              [for]="picker"
+            ></mat-datepicker-toggle>
+            <mat-date-range-picker #picker></mat-date-range-picker>
+            <div class="mar-daterange-arrow">
+              <button
+                (click)="lessWeek($event, false)"
+                type="button"
+                disableRipple
+              >
+                <mat-icon>keyboard_arrow_left</mat-icon>
+              </button>
+              <button
+                (click)="addWeek($event, false)"
+                type="button"
+                disableRipple
+              >
+                <mat-icon>keyboard_arrow_right</mat-icon>
+              </button>
+            </div>
+          </mat-form-field>
+          <a
+            *ngIf="!isCalendarView && !isDayView"
+            class="hyperlink pl-10"
+            href="javascript:void(0)"
+            (click)="setDateToToday()"
+            >Today</a
+          >
+          <mat-form-field
+            *ngIf="!isCalendarView && isDayView"
+            appearance="fill"
+            (click)="currentdate.open()"
+          >
+            <input
+              matInput
+              formControlName="date"
+              readonly
+              [matDatepicker]="currentdate"
+              autocomplete="off"
+              required
+              (dateChange)="onCurrentDateChange()"
+            />
+            <mat-datepicker-toggle
+              matSuffix
+              [for]="currentdate"
+            ></mat-datepicker-toggle>
+            <mat-datepicker #currentdate></mat-datepicker>
+          </mat-form-field>
+        </form>
+      </div>
+      <div class="content-right-button">
+        <div class="sidenav-content">
+          <a
+            *ngIf="!this.isCalendarView && timeModeId !== timeMode.Duration"
+            class="hyperlink d-flex align-items-center"
+            (click)="toggleCalendarView()"
+          >
+            <mat-icon fontSet="material-icons-outlined" class="text-primary"
+              >calendar_month</mat-icon
+            >
+            Calendar view
+          </a>
+          <a
+            *ngIf="this.isCalendarView"
+            class="hyperlink d-flex align-items-center"
+            (click)="toggleCalendarView()"
+          >
+            <mat-icon fontSet="material-icons-outlined" class="text-primary"
+              >view_week</mat-icon
+            >
+            Switch to day & week view
+          </a>
+
+          <mat-button-toggle-group
+            *ngIf="!isCalendarView"
+            name="fontStyle"
+            aria-label="Font Style"
+            value="Week"
+            (change)="toggleDayView()"
+          >
+            <mat-button-toggle value="Day" disableRipple>
+              <mat-icon fontSet="material-icons-outlined">view_day</mat-icon>
+              Day
+            </mat-button-toggle>
+            <mat-button-toggle value="Week" disableRipple>
+              <mat-icon fontSet="material-icons-outlined">view_week</mat-icon>
+              Week
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+
+          <div class="toolbar">
+            <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+              <mat-icon class="p-0">more_vert</mat-icon>
+            </button>
+            <mat-menu
+              #menu="matMenu"
+              class="action-menu more-menu"
+              xPosition="before"
+            >
+              <button
+                *ngIf="!isCalendarView"
+                mat-menu-item
+                #button
+                disableRipple
+                (click)="copyTimeLog()"
+              >
+                <mat-icon fontSet="material-icons-outlined"
+                  >content_copy</mat-icon
+                >
+                <span *ngIf="!isDayView">Copy previous week tasks</span>
+                <span *ngIf="isDayView">Copy previous day tasks</span>
+              </button>
+              <button
+                mat-menu-item
+                #button
+                disableRipple
+                (click)="sideNav.toggle(); cancelClick(); onExportClick()"
+              >
+                <mat-icon fontSet="material-icons-outlined"
+                  >picture_as_pdf</mat-icon
+                >Export
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="job-detail-card"
+      *ngIf="timelog.data.length > 1 && !isCalendarView"
+    >
+      <div class="job-wrapper">
+        <div class="job-card d-flex align-items-center justify-space-between">
+          <div
+            class="job-timer d-flex justify-space-between wp-100 text-primary"
+          >
+            <div class="d-flex gap-20">
+              <div class="font-size-16 fw-bold bdr-left">
+                Today : {{ timelog.totalTodayHours }}
+              </div>
+              <div class="d-flex align-items-center">
+                <mat-icon fontSet="material-icons-outlined" class="font-size-18"
+                  >watch_off</mat-icon
+                >
+                Non Billable : {{ timelog.totalNonBillableHours }}
+              </div>
+              <div class="d-flex align-items-center">
+                <mat-icon fontSet="material-icons-outlined" class="font-size-18"
+                  >check_circle</mat-icon
+                >
+                Billable : {{ timelog.totalBillableHours }}
+              </div>
+            </div>
+
+            <div>
+              <div>
+                Week Total :
+                <span class="fw-bold">{{ timelog.totalWeekHours }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <app-timesheet-list
+      *ngIf="!isCalendarView"
+      [moduleId]="moduleId"
+      [triggerTimehseetListData]="triggerTimehseetListData"
+      (deleteClick)="onDeleteClick($event)"
+      (editClick)="onEditTimeSheetClick($event)"
+    ></app-timesheet-list>
+
+    <app-time-calendar
+      *ngIf="isCalendarView"
+      [triggerUserId]="triggerUserId"
+      [triggerSearchValue]="triggerSearchValue"
+    >
+    </app-time-calendar>
+  </div>
+  <div class="tab-pages" *ngIf="!isCalendarView">
+    <div class="action-wrapper" *ngIf="showButton">
+      <div class="sidenav-body-content time-week-button">
+        <button
+          type="button"
+          class="action-button primary-button mr-1"
+          mat-button
+          (click)="onTimesheetSave()"
+          *ngIf="timeModeId === timeMode.Duration"
+          disableRipple
+        >
+          <span> Save </span>
+        </button>
+
+        <button
+          type="button"
+          class="action-button secondary-button"
+          mat-button
+          disableRipple
+          (click)="onSubmitClick()"
+        >
+          <span> {{ buttonText }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<mat-drawer-container class="sidenav-container timesheet-drawer" autosize>
+  <mat-drawer #sideNav class="sidenav-drawer" position="end">
+    <div class="sidenav-body-content pt-5">
+      <div
+        class="hr-bottom d-flex justify-space-between align-items-center pb-5"
+      >
+        <h2 class="font-size-20 text-primary fw-bold m-0">Export Timesheet</h2>
+        <button class="action-button" mat-button (click)="sideNav.close()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="mat-dialog-wrapper">
+        <form class="mt-10">
+          <div>
+            <div class="form-field">
+              <p>Time Period</p>
+              <ng-select
+                class="wp-100 mr-10"
+                panelClass="myPanelClass"
+                [disableOptionCentering]="true"
+                [(ngModel)]="filter"
+                [ngModelOptions]="{ standalone: true }"
+                #dateFilter
+                (focus)="dateFilter.open()"
+                (valueChange)="dateFilter.close()"
+                (change)="onSelectionChange($event)"
+              >
+                <ng-option
+                  *ngFor="let filter of filterTypes"
+                  [value]="filter.id"
+                >
+                  {{ filter.name }}</ng-option
+                >
+              </ng-select>
+              <form [formGroup]="calendarForm" *ngIf="showCalendar">
+                <div class="mt-1 text-align-right">
+                  <mat-form-field class="wp-100">
+                    <mat-date-range-input [rangePicker]="picker">
+                      <input
+                        matStartDate
+                        matInput
+                        [value]="timesheetStartDate.value"
+                        formControlName="start"
+                        #start
+                        readonly
+                      />
+                      <input
+                        matEndDate
+                        matInput
+                        [value]="timesheetEndDate.value"
+                        formControlName="end"
+                        #end
+                        readonly
+                        (dateChange)="
+                          dateRangeChange(start.value, end.value, true)
+                        "
+                      />
+                    </mat-date-range-input>
+                    <mat-datepicker-toggle
+                      matPrefix
+                      [for]="picker"
+                    ></mat-datepicker-toggle>
+                    <mat-date-range-picker #picker></mat-date-range-picker>
+                    <div class="mar-daterange-arrow">
+                      <button
+                        (click)="lessWeek($event, true)"
+                        type="button"
+                        disableRipple
+                      >
+                        <mat-icon>keyboard_arrow_left</mat-icon>
+                      </button>
+                      <button
+                        (click)="addWeek($event, true)"
+                        type="button"
+                        disableRipple
+                      >
+                        <mat-icon>keyboard_arrow_right</mat-icon>
+                      </button>
+                    </div>
+                  </mat-form-field>
+                </div>
+              </form>
+            </div>
+            <div class="form-field">
+              <p>Hours</p>
+              <ng-select
+                class="wp-100 mr-10"
+                panelClass="myPanelClass"
+                [disableOptionCentering]="true"
+                #hoursType
+                [(ngModel)]="selectedHoursType"
+                [ngModelOptions]="{ standalone: true }"
+                (focus)="hoursType.open()"
+                (valueChange)="hoursType.close()"
+              >
+                <ng-option value="-1">All Hours</ng-option>
+                <ng-option value="1">Billable Hours</ng-option>
+                <ng-option value="0">Non-Billable Hours</ng-option>
+              </ng-select>
+            </div>
+            <div class="form-field">
+              <p>Time Status</p>
+              <ng-select
+                class="wp-100 mr-10"
+                panelClass="myPanelClass"
+                [disableOptionCentering]="true"
+                [(ngModel)]="selectedTimelogStatus"
+                [ngModelOptions]="{ standalone: true }"
+                #timelogStatus
+                (focus)="timelogStatus.open()"
+                (valueChange)="timelogStatus.close()"
+              >
+                <ng-option
+                  *ngFor="let action of timelogAction | useEnumValue"
+                  [value]="action.key"
+                >
+                  {{ action.value }}
+                </ng-option>
+              </ng-select>
+            </div>
+            <div class="form-field">
+              <p>Clients</p>
+              <ng-multiselect-dropdown
+                class="custom-multiselect wp-100"
+                [placeholder]="'All Clients'"
+                [settings]="dropdownSettings"
+                [data]="clientList"
+                [(ngModel)]="selectedClientItems"
+                [ngModelOptions]="{ standalone: true }"
+                [defaultOpen]="{ standalone: true }"
+                (onDeSelect)="onClientDeselect($event)"
+                (onDeSelectAll)="onDeSelectAllClients()"
+                (onSelectAll)="onSelectAllClients($event)"
+              >
+              </ng-multiselect-dropdown>
+            </div>
+            <div class="form-field">
+              <p>Job Status</p>
+              <ng-select
+                class="wp-100"
+                panelClass="myPanelClass"
+                [disableOptionCentering]="true"
+                [(ngModel)]="selectedJobStatus"
+                [ngModelOptions]="{ standalone: true }"
+                #jobStatus
+                (focus)="jobStatus.open()"
+                (valueChange)="jobStatus.close()"
+              >
+                <ng-option value="-1">All Job Statuses</ng-option>
+                <ng-option value="0">In Progress</ng-option>
+                <ng-option value="1">Yet to Start</ng-option>
+                <ng-option value="2">Completed</ng-option>
+              </ng-select>
+            </div>
+            <div class="form-field">
+              <p>Jobs</p>
+              <ng-multiselect-dropdown
+                class="custom-multiselect"
+                [placeholder]="'All Jobs'"
+                [settings]="dropdownSettings"
+                [data]="jobList"
+                [(ngModel)]="selectedJobItems"
+                [ngModelOptions]="{ standalone: true }"
+                (onDeSelect)="onJobDeSelect($event)"
+                (onDeSelectAll)="onDeSelectAllJobs()"
+                (onSelectAll)="onSelectAllJobs($event)"
+              >
+              </ng-multiselect-dropdown>
+            </div>
+            <div class="form-field">
+              <p>Users</p>
+              <ng-multiselect-dropdown
+                class="custom-multiselect wp-100"
+                [placeholder]="'All Users'"
+                [settings]="dropdownSettings"
+                [data]="userList"
+                [(ngModel)]="selectedUserItems"
+                [ngModelOptions]="{ standalone: true }"
+                (onDeSelect)="onUserDeSelect($event)"
+                (onDeSelectAll)="onDeSelectAllUsers()"
+                (onSelectAll)="onSelectAllUsers($event)"
+              >
+              </ng-multiselect-dropdown>
+            </div>
+          </div>
+        </form>
+        <div
+          class="contact-button d-flex justify-space-between align-items-center mt-1"
+        >
+          <div>
+            <button
+              class="action-button primary-button mr-1"
+              mat-button
+              disableRipple
+              (click)="export()"
+            >
+              <span>Export</span>
+            </button>
+            <button
+              class="action-button secondary-button"
+              mat-button
+              disableRipple
+              (click)="cancelClick()"
+            >
+              <span>Cancel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-drawer>
+</mat-drawer-container>

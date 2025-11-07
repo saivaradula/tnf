@@ -1,0 +1,275 @@
+<div class="content type-list expense-report">
+  <div
+    class="sidenav-body-content"
+    *ngIf="!showSendForm && !previewForm && (isDataAvailable$ | async)"
+  >
+    <div class="content-header">
+      <div class="content-header-input">
+        <button
+          class="action-button primary-button"
+          mat-button
+          disableRipple
+          (click)="onAddClick()"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add Estimate</span>
+        </button>
+        <mat-form-field appearance="fill" class="search-field">
+          <input
+            matInput
+            placeholder="Search"
+            autocomplete="off"
+            (keyup)="onSearch($event)"
+          />
+          <mat-icon>search</mat-icon>
+        </mat-form-field>
+      </div>
+      <div class="content-right-button">
+        <div class="sidenav-content">
+          <ng-select
+            class="w-150"
+            [(ngModel)]="filter"
+            #status
+            (focus)="status.open()"
+            (valueChange)="status.close()"
+            panelClass="myPanelClass"
+            [disableOptionCentering]="true"
+            (change)="onSelectionChange($event)"
+          >
+            <ng-option
+              *ngFor="let status of statusFilter | useEnumValue"
+              [value]="status.key"
+            >
+              {{ status.value }}
+            </ng-option>
+          </ng-select>
+          <div class="toolbar">
+            <button mat-button [matMenuTriggerFor]="menu" disableRipple>
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </div>
+          <mat-menu
+            #menu="matMenu"
+            class="action-menu more-menu header-more-menu"
+            xPosition="before"
+          >
+            <button
+              mat-menu-item
+              (click)="export(exportType.Excel, false)"
+              disableRipple
+            >
+              <mat-icon>border_all</mat-icon>Export to Excel
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.CSV, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined">description</mat-icon
+              >Export to CSV
+            </button>
+            <button
+              mat-menu-item
+              (click)="export(exportType.PDF, false)"
+              disableRipple
+            >
+              <mat-icon fontSet="material-icons-outlined"
+                >picture_as_pdf</mat-icon
+              >Export to PDF
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+    <div class="content-body">
+      <div
+        class="mat-table-wrapper"
+        [ngClass]="[
+          totalSelectedRecords > 0 ? 'mat-table-wrapper-full' : '',
+          totalRecords > 10 && showPaginator
+            ? ''
+            : 'mat-table-wrapper-pagination'
+        ]"
+      >
+        <table
+          mat-table
+          [dataSource]="estimatesList"
+          matSort
+          (matSortChange)="sorting(sort.active, sort.direction)"
+          aria-describedby="Estimate list table"
+        >
+          <ng-container matColumnDef="estimateNo">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              <mat-checkbox
+                [(ngModel)]="isAllSelected"
+                (change)="selectAll($event)"
+                (click)="$event.stopPropagation()"
+              ></mat-checkbox
+              >ID
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="d-flex align-items-center">
+                <mat-checkbox
+                  [(ngModel)]="element.isSelected"
+                  (change)="onCheckBoxSelected(element, $event)"
+                >
+                </mat-checkbox>
+                <div class="onelineclamp" title="{{ element.estimateNo }}">
+                  <a
+                    class="hyperlink"
+                    (click)="onEditClick(element)"
+                    [ngClass]="!element.isArchived ? '' : 'link-disable'"
+                  >
+                    {{ element.estimateNo }}
+                  </a>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="fullName">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Client</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="onelineclamp" title="{{ element.fullName }}">
+                {{ element.fullName }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="createdOn">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Created Date
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div class="white-space-nowrap">
+                {{ element.createdOn | date : "dd-LLL-yyyy" }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="statusUpdatedOn">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Status Updated On
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div>
+                {{ element.statusUpdatedOn | date : "dd-LLL-yyyy" }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="totalAmount">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>
+              Total (GBP)
+            </th>
+            <td mat-cell *matCellDef="let element">
+              <div>£ {{ element.totalAmount | number : "1.2-2" }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef>Status</th>
+            <td
+              mat-cell
+              *matCellDef="let element; let i = index"
+              class="status"
+            >
+              <div class="d-flex align-items-center justify-space-between">
+                <div>
+                  <span>{{ estimateAction[element.status] }}</span>
+                </div>
+                <app-more-grid-actions
+                  [moduleId]="moduleId"
+                  [element]="element"
+                  (triggerActionType)="getActionType($event, element)"
+                ></app-more-grid-actions>
+              </div>
+            </td>
+          </ng-container>
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+            [ngClass]="isRowHighlighted ? 'highlightRow' : ''"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td
+              class="mat-cell"
+              [ngClass]="'text-align-center'"
+              [attr.colspan]="displayedColumns.length"
+            >
+              <span
+                *ngIf="
+                  listParameters &&
+                  !(listParameters.search || listParameters.filter)
+                "
+                >{{ commonNotificationText.NoRecordsFound }}</span
+              >
+              <span
+                *ngIf="
+                  listParameters &&
+                  (listParameters.search || listParameters.filter)
+                "
+                >{{ commonNotificationText.NoRecordsFoundForFilter }}</span
+              >
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="main-list" *ngIf="previewForm">
+    <app-preview
+      [moduleId]="moduleId"
+      (triggerCloseClick)="onPreviewCloseClick()"
+      (triggerSendClick)="onPreviewSendClick($event)"
+    ></app-preview>
+  </div>
+  <div class="main-list" *ngIf="showSendForm">
+    <app-send-email
+      [getModuleId]="moduleId"
+      [universalId]="estimateId"
+      (onCloseClick)="onSendEmailCloseClick()"
+    ></app-send-email>
+  </div>
+  <app-dynamic-GIF
+    *ngIf="!(isDataAvailable$ | async)"
+    [moduleId]="moduleId"
+    [moduleHeaderText]="moduleHeaderText"
+  >
+  </app-dynamic-GIF>
+  <div
+    class="paginator-wrapper"
+    *ngIf="
+      totalSelectedRecords <= 0 &&
+      (totalRecord$ | async)! > 0 &&
+      !previewForm &&
+      !showSendForm
+    "
+  >
+    <app-custom-paginator
+      *ngIf="(totalRecord$ | async)! >= 10"
+      [length]="totalRecord$ | async"
+      [listParameters]="listParameters"
+      (pageChanged)="pageChanged($event)"
+      (pageSizeVal)="pageSizeVal($event)"
+      (togglePaginator)="togglePaginator($event)"
+    >
+    </app-custom-paginator>
+  </div>
+</div>
+<app-card-footer
+  *ngIf="totalSelectedRecords > 0 && !showSendForm && !previewForm"
+  [getModuleId]="moduleId"
+  [totalSelectedRecords]="totalSelectedRecords"
+  (deleteClick)="onDeleteClick()"
+  (exportClick)="export($event, false)"
+  (copyClick)="copyClick()"
+  (cancelSelectionClick)="cancelSelectionClick()"
+  (printClick)="printClick()"
+  (acceptClick)="statusChangeClick(feeStatus.Accepted)"
+  (declineClick)="statusChangeClick(feeStatus.Declined)"
+  (revertClick)="statusChangeClick(feeStatus.Draft)"
+  (markSentClick)="statusChangeClick(feeStatus.Sent)"
+>
+</app-card-footer>
+
+<app-custom-notifications></app-custom-notifications>

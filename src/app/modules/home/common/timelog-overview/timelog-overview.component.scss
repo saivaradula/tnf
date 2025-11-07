@@ -1,0 +1,47 @@
+@import "variables";
+.overview-wrapper {
+  overflow: auto;
+  height: calc(100vh - 125px);
+  .detail-wrap {
+    height: 283px;
+  }
+}
+.progress-bar {
+  height: 40px;
+  width: 40px;
+  line-height: 40px;
+  border: 5px solid $gray-800;
+  border-radius: 100px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: $primary;
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: 0;
+    bottom: 0;
+    height: 40px;
+    width: 40px;
+    line-height: 40px;
+    border-radius: 100px;
+    border: 5px solid $primary;
+    border-top-color: $gray-800;
+    border-right-color: $gray-800;
+  }
+}
+
+.mar-daterange-arrow {
+  button {
+    .mat-icon {
+      width: 21px;
+      height: 21px;
+      font-size: 21px;
+      line-height: 21px;
+      color: $gray-100;
+    }
+  }
+}

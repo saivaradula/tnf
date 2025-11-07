@@ -1,0 +1,61 @@
+@import "variables";
+
+.mat-table {
+  .mat-row {
+    &:hover {
+      box-shadow: none;
+    }
+    .mat-cell {
+      vertical-align: top;
+    }
+  }
+}
+
+.address {
+  p {
+    margin-bottom: 3px;
+  }
+
+  &.last {
+    padding-bottom: 0;
+  }
+}
+
+.inner-total {
+  p {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+}
+
+.all-taxes {
+  border-top: 1px solid $gray-300;
+  border-bottom: 1px solid $gray-300;
+  padding: 10px 0;
+  overflow: auto;
+
+  div {
+    border-left: 1px solid $gray-300;
+  }
+
+  p {
+    font-weight: 400;
+    color: $gray-300;
+    padding-left: 10px;
+    max-width: 90px;
+    width: auto;
+  }
+}
+
+.discount,
+.add-cost {
+  padding: 10px 0 0;
+}
+
+.add-cost-text {
+  white-space: nowrap;
+}
+
+.show-tax-button {
+  line-height: normal;
+}

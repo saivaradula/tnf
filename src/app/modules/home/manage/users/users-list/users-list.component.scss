@@ -1,0 +1,21 @@
+.mat-table-wrapper {
+  height: calc(100vh - 130px);
+  &-pagination {
+    height: calc(100vh - 198px);
+  }
+  &-full {
+    height: calc(100vh - 256px);
+  }
+  .mat-table {
+    table-layout: inherit;
+    .onelineclamp {
+      max-width: 100px;
+      min-width: 100%;
+    }
+  }
+}
+
+.link-disable {
+  pointer-events: none;
+  display: block;
+}

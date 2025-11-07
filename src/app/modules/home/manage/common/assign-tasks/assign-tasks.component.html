@@ -1,0 +1,144 @@
+<div
+  class="mat-dialog-wrapper form-list-content mb-4 p-0 task-details"
+  *ngIf="!showAddTask"
+>
+  <div class="main-contain form-list-content">
+    <div class="sidenav-header">
+      <div class="d-flex align-items-center justify-space-between">
+        <h2>
+          <span>Assign Tasks</span>
+        </h2>
+        <div>
+          <button
+            mat-button
+            class="header-text-close d-flex align-items-center"
+            disableRipple
+            (click)="onCloseClick()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="content-header form-list-content sidenav-search pt-0 m-0 pb-0">
+    <div class="content-header-input">
+      <button
+        class="primary-button"
+        type="button"
+        mat-button
+        disableRipple
+        (click)="addTask()"
+      >
+        <mat-icon>add</mat-icon>
+        <span>Add Task</span>
+      </button>
+      <mat-form-field appearance="fill" class="search-field w-270">
+        <input
+          matInput
+          placeholder="Search"
+          autocomplete="off"
+          (keyup)="onSearch($event)"
+        />
+        <mat-icon>search</mat-icon>
+      </mat-form-field>
+    </div>
+  </div>
+  <app-client-tasks
+    *ngIf="getModuleId === moduleIdEnum.Clients"
+    [showAssignTasks]="showAssignTasks"
+    [displayClientTaskColumns]="displayClientTaskColumns"
+    [triggerDataFromHeader]="triggerDataFromHeader"
+    [triggerReloadList]="triggerReloadList"
+  ></app-client-tasks>
+
+  <app-user-tasks
+    *ngIf="getModuleId === moduleIdEnum.Users"
+    [showAssignTasks]="showAssignTasks"
+    [displayedUserTaskColumns]="displayedUserTaskColumns"
+    [triggerDataFromHeader]="triggerDataFromHeader"
+    [triggerReloadList]="triggerReloadList"
+  ></app-user-tasks>
+</div>
+<div class="action-wrapper" *ngIf="!showAddTask">
+  <div class="sidenav-body-content">
+    <div class="d-flex">
+      <button
+        class="action-button primary-button mr-1"
+        type="button"
+        (click)="onSaveClick()"
+        mat-button
+        disableRipple
+      >
+        Save
+      </button>
+      <button
+        class="action-button secondary-button"
+        type="button"
+        (click)="onCloseClick()"
+        mat-button
+        disableRipple
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  class="mat-dialog-wrapper form-list-content mb-4 p-0 task-details"
+  *ngIf="showAddTask"
+>
+  <div>
+    <div class="back-button-wrapper sidenav-body-content pb-0">
+      <button
+        class="back-button"
+        mat-button
+        disableRipple
+        (click)="onBackLinkClick()"
+      >
+        <mat-icon fontSet="material-icons-outlined">arrow_circle_left</mat-icon
+        ><span
+          class="hyperlink"
+          *ngIf="this.getModuleId === moduleIdEnum.Clients"
+          >Back to Client</span
+        >
+
+        <span class="hyperlink" *ngIf="this.getModuleId === moduleIdEnum.Users"
+          >Back to User</span
+        >
+      </button>
+    </div>
+    <div class="mb-1">
+      <app-add-task
+        [isFromAssignTask]="true"
+        [triggerAddTask]="triggerAddTask"
+        [triggerSaveTask]="triggerSaveTask"
+        [triggerCancelTask]="triggerCancelTask"
+      >
+      </app-add-task>
+    </div>
+    <div class="action-wrapper">
+      <div class="sidenav-body-content">
+        <button
+          class="action-button primary-button mr-1"
+          type="button"
+          mat-button
+          disableRipple
+          (click)="onSaveTask()"
+        >
+          Save
+        </button>
+        <button
+          class="action-button secondary-button"
+          type="button"
+          mat-button
+          disableRipple
+          (click)="onCancelTask()"
+        >
+          Cancel Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

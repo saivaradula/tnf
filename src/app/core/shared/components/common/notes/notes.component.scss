@@ -1,0 +1,13 @@
+.form-list-content {
+  height: calc(100vh - 156px);
+  overflow: auto;
+}
+.form-field {
+  .attachFile {
+    max-width: 508px;
+    padding: 15px 20px;
+  }
+}
+.note-table {
+  width: 550px;
+}

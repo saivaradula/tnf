@@ -1,0 +1,19 @@
+@import "./variables";
+.tooltip-box {
+  table {
+    table-layout: inherit;
+  }
+  .onelineclamp {
+    max-width: 100px;
+    min-width: 100%;
+    width: auto;
+  }
+}
+
+.tooltip-list {
+  .onelineclamp {
+    max-width: 100px;
+    min-width: 100%;
+    width: auto;
+  }
+}

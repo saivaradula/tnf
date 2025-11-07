@@ -1,0 +1,21 @@
+.border-left {
+  margin-left: 10px;
+  padding-left: 10px;
+}
+
+.activity-timeline {
+  .mat-form-field {
+    width: 295px;
+  }
+  form {
+    .mat-form-field {
+      width: 260px;
+      margin-left: 0;
+      margin-right: 10px;
+    }
+  }
+}
+
+.notification {
+  // height: calc(100vh - 225px);
+}
